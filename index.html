@@ -108,12 +108,12 @@ svg{width:100%;height:auto;display:block;margin-top:1vh}
   <button data-v="stats">Statistik</button>
   <button data-v="matches">Matches</button>
 </div>
-<div id="st">v6 · warte auf Uhr…</div>
+<div id="st">v7 · warte auf Uhr…</div>
 
 <script>
 const T="padel-cv-7k3q9x2m4w8d";
 if(location.search.indexOf("reset")>-1){try{localStorage.clear()}catch(_){}location.replace(location.pathname);}
-const V="v6 · ";
+const V="v7 · ";
 const $=id=>document.getElementById(id);
 const rd=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(_){return d}};
 const wr=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(_){}};
@@ -125,7 +125,7 @@ let numScale=rd("padel_scale",0.8);
 let lastD=null;
 let sel=null,view="live";
 let base=0,recv=Date.now(),fin=false,lastEl=cur?cur.el||0:0;
-const nm=d=>names||d.n;
+const nm=d=>(d.dbl?d.n:(names||d.n));
 
 if(names){$("n0").textContent=names[0];$("n1").textContent=names[1]}
 
@@ -157,8 +157,9 @@ function render(d){
   $("p0").parentElement.classList.toggle("txt",!!d.fin);
   $("p1").parentElement.classList.toggle("txt",!!d.fin);
   $("g0").textContent=d.g[0];$("g1").textContent=d.g[1];
-  $("s0").textContent=(d.sv===0&&!d.fin)?"● "+d.sd+(d.tb?" · TB":""):"";
-  $("s1").textContent=(d.sv===1&&!d.fin)?"● "+d.sd+(d.tb?" · TB":""):"";
+  const sn=(d.dbl&&d.sn)?" "+d.sn:"";
+  $("s0").textContent=(d.sv===0&&!d.fin)?"● "+d.sd+sn+(d.tb?" · TB":""):"";
+  $("s1").textContent=(d.sv===1&&!d.fin)?"● "+d.sd+sn+(d.tb?" · TB":""):"";
   $("hist").innerHTML=d.h.map((s,i)=>`<div class="row"><small>Satz ${i+1}</small><b>${s[0]}:${s[1]}</b></div>`).join("");
   base=d.el;recv=Date.now();fin=d.fin;
   fit();setTimeout(fit,300);
@@ -188,7 +189,7 @@ function onData(d){
     cur={id:Date.now()};
   }
   lastEl=d.el;
-  cur.n=nm(d);cur.h=d.h;cur.st=d.st;cur.g=d.g;cur.lg=lgs;cur.el=d.el;cur.fin=d.fin;
+  cur.n=nm(d);cur.h=d.h;cur.st=d.st;cur.g=d.g;cur.lg=lgs;cur.el=d.el;cur.fin=d.fin;cur.dbl=!!d.dbl;
   wr("padel_cur",cur);
   if(cur.lg)saveMatch(cur);
   render(d);
@@ -260,7 +261,7 @@ function renderStats(){
     const tot=s.pts[0]+s.pts[1];
     b.innerHTML=`<div class="card">
       <div class="hd"><span>${n[0]} – ${n[1]}</span><span class="res">${resTxt(m)}</span></div>
-      <div class="sub">${dateTxt(m.id)} · ${tot} Punkte${m.fin?"":" · läuft / nicht beendet"}</div>
+      <div class="sub">${dateTxt(m.id)} · ${tot} Punkte${m.dbl?" · Doppel":""}${m.fin?"":" · läuft / nicht beendet"}</div>
       ${srow("Punkte gesamt",s.pts[0],s.pts[1],s.pts[0],s.pts[1])}
       ${srow("Eigener Aufschlag gewonnen",`${o[0]}% (${s.ownW[0]}/${s.own[0]})`,`${o[1]}% (${s.ownW[1]}/${s.own[1]})`,o[0],o[1])}
       ${srow("Return gewonnen",`${r[0]}% (${s.retW[0]}/${s.ret[0]})`,`${r[1]}% (${s.retW[1]}/${s.ret[1]})`,r[0],r[1])}
@@ -285,7 +286,7 @@ function renderMatches(){
   const w=[0,0];let n=names||["Claudio","Alessandro"];
   matches.forEach(m=>{const k=winner(m);if(k>=0)w[k]++});
   $("totals").innerHTML=`<div class="sub">Gesamtbilanz (nach Position links/rechts)</div><div class="tot"><span>${matches.length} Matches</span><span>${n[0]} <b>${w[0]}</b></span><span>${n[1]} <b>${w[1]}</b></span></div>`;
-  $("list").innerHTML=matches.length?matches.map(m=>`<div class="card"><div class="mrow"><div data-open="${m.id}" style="flex:1"><div class="hd"><span>${(m.n||["",""]).join(" – ")}</span><span class="res">${resTxt(m)}</span></div><div class="sub">${dateTxt(m.id)} · ${String(m.lg||"").length} Punkte</div></div><button class="x" data-del="${m.id}">✕</button></div></div>`).join(""):'<div class="card">Noch keine gespeicherten Matches.</div>';
+  $("list").innerHTML=matches.length?matches.map(m=>`<div class="card"><div class="mrow"><div data-open="${m.id}" style="flex:1"><div class="hd"><span>${(m.n||["",""]).join(" – ")}</span><span class="res">${resTxt(m)}</span></div><div class="sub">${dateTxt(m.id)} · ${String(m.lg||"").length} Punkte${m.dbl?" · Doppel":""}</div></div><button class="x" data-del="${m.id}">✕</button></div></div>`).join(""):'<div class="card">Noch keine gespeicherten Matches.</div>';
 }
 $("list").addEventListener("click",e=>{
   const o=e.target.closest("[data-open]"),d=e.target.closest("[data-del]");
@@ -355,7 +356,7 @@ es.onmessage=e=>{
     if(m.event!=="message")return;
     const d=JSON.parse(m.message);
     onData(d);
-    $("st").textContent=V+"live · "+String(d.lg||"").length+" Punkte";
+    $("st").textContent=V+"live · "+String(d.lg||"").length+" Punkte"+(d.dbl?" · Doppel":"");
   }catch(err){
     $("st").textContent=V+"Fehler: "+String(err&&err.message||err);
   }
