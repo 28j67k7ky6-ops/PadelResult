@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="de"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Padel Scoreboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,500;0,700;0,900;1,700;1,900&display=swap" rel="stylesheet">
+<style>
+:root{--y:#e6ff3d;--a:#2b7fff;--b:#ff4f7b;
+  /* SCHRIFTEN: hier ändern */
+  --ui:"Avenir Next","Helvetica Neue",-apple-system,Arial,sans-serif;
+  --num:"Roboto","Helvetica Neue",Arial,sans-serif}
+*{box-sizing:border-box;margin:0;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+html,body{height:100%;background:#0a0f1c;color:#fff;font-family:var(--ui);overflow:hidden}
+#app{height:100vh;height:100dvh;display:grid;grid-template-rows:auto auto minmax(0,1fr);padding:2vh 2vw 9vh;gap:1.5vh}
+.top{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:2vw}
+.name{font-size:min(5vh,4vw);font-weight:800;padding:.4vh 2vw;border-radius:99px;justify-self:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;cursor:pointer}
+.name.srv{background:var(--y);color:#000;box-shadow:0 0 3vh var(--y)}
+#time{font-family:var(--num);font-weight:700;font-variant-numeric:tabular-nums;font-size:min(6vh,5vw);letter-spacing:.06em;opacity:.9}
+.games{display:flex;align-items:center;justify-content:center;gap:3vw}
+.gbox{min-width:16vw;background:#ffffff12;border-radius:2.5vh;display:flex;align-items:center;justify-content:center;font-family:var(--num);font-size:min(12vh,9vw);font-weight:900;font-style:italic;padding:0 2vw;line-height:1.15}
+.gsep{font-family:var(--num);font-size:min(10vh,8vw);font-weight:900;opacity:.6}
+.glabel{font-size:min(2.4vh,2vw);opacity:.6;text-transform:uppercase;letter-spacing:.2em;text-align:center}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 16vw minmax(0,1fr);gap:1.5vw;min-height:0}
+.pan{border-radius:3vh;display:flex;align-items:center;justify-content:center;border:2px solid;position:relative;overflow:hidden;min-width:0;min-height:0}
+.pan.l{background:linear-gradient(135deg,#12305f,#0c1c3a);border-color:var(--a);box-shadow:0 0 4vh #2b7fff55 inset}
+.pan.r{background:linear-gradient(225deg,#5f1230,#3a0c1c);border-color:var(--b);box-shadow:0 0 4vh #ff4f7b55 inset}
+.pts{font-family:var(--num);font-style:italic;font-weight:900;line-height:1;white-space:nowrap;text-shadow:0 0 3vh currentColor}
+.pts span{display:inline-block}
+.pts.txt{letter-spacing:.04em}
+.l .pts{color:#bcd7ff}.r .pts{color:#ffc2d3}
+.side{position:absolute;top:1.5vh;right:2vw;font-size:min(3.5vh,3vw);font-weight:800;color:var(--y)}
+.sets{display:flex;flex-direction:column;justify-content:center;gap:1.5vh;min-width:0}
+.row{background:#ffffff12;border-radius:2vh;padding:1.2vh .5vw;text-align:center;margin-top:1.2vh}
+.row small{display:block;font-size:min(2.2vh,1.8vw);opacity:.65;letter-spacing:.08em;text-transform:uppercase}
+.row b{font-family:var(--num);font-size:min(5.5vh,4vw);font-weight:900;font-style:italic;white-space:nowrap}
+#st{position:fixed;right:1vw;bottom:.5vh;font-size:1.6vh;opacity:.6;z-index:6}
+
+#nav{position:fixed;left:50%;bottom:1.2vh;transform:translateX(-50%);display:flex;gap:1vw;background:#ffffff1f;border-radius:99px;padding:.6vh 1vw;z-index:5;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+#nav button{background:none;border:0;color:#fff;font-size:max(2.2vh,14px);padding:.9vh 3vw;border-radius:99px;opacity:.75;font-family:inherit}
+#nav button.on{background:var(--y);color:#000;opacity:1;font-weight:800}
+
+.page{display:none;position:absolute;inset:0;overflow:auto;padding:3vh 4vw 12vh;-webkit-overflow-scrolling:touch}
+.page h1{font-size:max(3.4vh,20px);margin-bottom:2vh}
+.card{background:#ffffff0f;border-radius:2vh;padding:2vh 2.5vw;margin-bottom:2vh}
+.hd{display:flex;justify-content:space-between;align-items:center;font-size:max(3vh,18px);font-weight:800}
+.hd .res{font-family:var(--num);font-weight:900;font-style:italic;color:var(--y)}
+.sub{opacity:.6;font-size:max(2vh,13px);margin-top:.5vh}
+.st{margin:1.6vh 0}
+.st .l{display:grid;grid-template-columns:1fr auto 1fr;font-size:max(2.6vh,16px);gap:2vw}
+.st .l span:first-child{text-align:left;font-weight:800;font-family:var(--num)}
+.st .l span:last-child{text-align:right;font-weight:800;font-family:var(--num)}
+.st .l em{font-style:normal;opacity:.65;text-align:center}
+.bar{display:flex;height:1.2vh;min-height:8px;border-radius:99px;overflow:hidden;margin-top:.8vh;background:#ffffff14}
+.bar i{display:block;height:100%}
+.bar i:first-child{background:var(--a)}.bar i:last-child{background:var(--b)}
+.btn{background:#ffffff1f;color:#fff;border:0;border-radius:99px;padding:1.2vh 3vw;font-size:max(2.2vh,14px);margin:0 1vw 1.5vh 0;font-family:inherit}
+.btn.pri{background:var(--y);color:#000;font-weight:800}
+.inp{background:#ffffff1f;border:0;color:#fff;border-radius:1.5vh;padding:1.2vh 2vw;font-size:max(2.4vh,16px);margin:1vh 1vw 1vh 0;width:30%;font-family:inherit}
+.mrow{display:flex;justify-content:space-between;align-items:center;gap:2vw}
+.mrow .x{background:none;border:0;color:#ff7b8f;font-size:max(3vh,20px);padding:0 1vw}
+.tot{display:flex;gap:3vw;font-size:max(2.6vh,16px)}
+.tot b{font-family:var(--num);font-size:max(4vh,24px)}
+svg{width:100%;height:auto;display:block;margin-top:1vh}
+</style></head><body>
+
+<div id="app">
+  <div class="top"><div id="n0" class="name">Claudio</div><div id="time">00:00</div><div id="n1" class="name">Alessandro</div></div>
+  <div>
+    <div class="glabel">Games</div>
+    <div class="games"><div id="g0" class="gbox">0</div><div class="gsep">:</div><div id="g1" class="gbox">0</div></div>
+  </div>
+  <div class="main">
+    <div class="pan l" id="pan0"><div id="s0" class="side"></div><div class="pts"><span id="p0">0</span></div></div>
+    <div class="sets"><div class="glabel">Sätze</div><div id="hist"></div></div>
+    <div class="pan r" id="pan1"><div id="s1" class="side"></div><div class="pts"><span id="p1">0</span></div></div>
+  </div>
+</div>
+
+<div id="stats" class="page"><h1>Statistik</h1><div id="statsBody"></div></div>
+<div id="matches" class="page">
+  <h1>Matches</h1>
+  <div class="card">
+    <div class="sub">Spielernamen (links = Up-Taste, rechts = Down-Taste)</div>
+    <input id="in0" class="inp" maxlength="12" placeholder="Spieler 1">
+    <input id="in1" class="inp" maxlength="12" placeholder="Spieler 2">
+    <button class="btn pri" id="bNames">Übernehmen</button>
+  </div>
+  <div class="card">
+    <div class="sub">Zahlengrösse (Live-Anzeige) · <span id="scaleVal">80%</span></div>
+    <button class="btn" id="bSm">Kleiner</button>
+    <button class="btn" id="bLg">Grösser</button>
+  </div>
+  <div id="totals" class="card"></div>
+  <div>
+    <button class="btn pri" id="bSave">Aktuelles Match speichern</button>
+    <button class="btn" id="bExp">Export</button>
+    <button class="btn" id="bImp">Import</button>
+    <input type="file" id="fImp" accept=".json,application/json" style="display:none">
+  </div>
+  <div id="list"></div>
+</div>
+
+<div id="nav">
+  <button data-v="live" class="on">Live</button>
+  <button data-v="stats">Statistik</button>
+  <button data-v="matches">Matches</button>
+</div>
+<div id="st">v6 · warte auf Uhr…</div>
+
+<script>
+const T="padel-cv-7k3q9x2m4w8d";
+if(location.search.indexOf("reset")>-1){try{localStorage.clear()}catch(_){}location.replace(location.pathname);}
+const V="v6 · ";
+const $=id=>document.getElementById(id);
+const rd=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(_){return d}};
+const wr=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(_){}};
+
+let matches=rd("padel_matches",[]);
+let cur=rd("padel_cur",null);
+let names=rd("padel_names",null);
+let numScale=rd("padel_scale",0.8);
+let lastD=null;
+let sel=null,view="live";
+let base=0,recv=Date.now(),fin=false,lastEl=cur?cur.el||0:0;
+const nm=d=>names||d.n;
+
+if(names){$("n0").textContent=names[0];$("n1").textContent=names[1]}
+
+/* ---------- Live-Anzeige ---------- */
+function fit(){
+  [["p0","pan0"],["p1","pan1"]].forEach(([a,b])=>{
+    const el=$(a),box=$(b);
+    if(!el.textContent||!box.clientWidth||!box.clientHeight)return;
+    const maxW=box.clientWidth*0.78*numScale,maxH=box.clientHeight*0.62*numScale;
+    let lo=10,hi=Math.max(box.clientWidth,box.clientHeight);
+    for(let i=0;i<16;i++){
+      const mid=(lo+hi)/2;
+      el.style.fontSize=mid+"px";
+      const r=el.getBoundingClientRect();
+      if(r.width<=maxW&&r.height<=maxH)lo=mid;else hi=mid;
+    }
+    el.style.fontSize=lo+"px";
+  });
+}
+
+function render(d){
+  const n=nm(d);
+  $("n0").textContent=n[0];$("n1").textContent=n[1];
+  $("n0").classList.toggle("srv",d.sv===0&&!d.fin);
+  $("n1").classList.toggle("srv",d.sv===1&&!d.fin);
+  let p0=d.p[0],p1=d.p[1];
+  if(d.fin){const w=d.st[0]>d.st[1]?0:1;p0=w===0?"WIN":"";p1=w===1?"WIN":""}
+  $("p0").textContent=p0;$("p1").textContent=p1;
+  $("p0").parentElement.classList.toggle("txt",!!d.fin);
+  $("p1").parentElement.classList.toggle("txt",!!d.fin);
+  $("g0").textContent=d.g[0];$("g1").textContent=d.g[1];
+  $("s0").textContent=(d.sv===0&&!d.fin)?"● "+d.sd+(d.tb?" · TB":""):"";
+  $("s1").textContent=(d.sv===1&&!d.fin)?"● "+d.sd+(d.tb?" · TB":""):"";
+  $("hist").innerHTML=d.h.map((s,i)=>`<div class="row"><small>Satz ${i+1}</small><b>${s[0]}:${s[1]}</b></div>`).join("");
+  base=d.el;recv=Date.now();fin=d.fin;
+  fit();setTimeout(fit,300);
+}
+
+setInterval(()=>{
+  if(fin)return;
+  const s=Math.floor(base+(Date.now()-recv)/1000);
+  $("time").textContent=String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");
+},500);
+
+/* ---------- Speicher ---------- */
+function saveMatch(m){
+  if(!m||!m.lg)return;
+  const c=JSON.parse(JSON.stringify(m));
+  const i=matches.findIndex(x=>x.id===c.id);
+  if(i>=0)matches[i]=c;else matches.unshift(c);
+  matches.sort((a,b)=>b.id-a.id);
+  wr("padel_matches",matches);
+}
+
+function onData(d){
+  lastD=d;
+  const lgs=String(d.lg||"");
+  if(!cur||d.el<lastEl-5){
+    if(cur&&cur.lg&&String(cur.lg).length>0)saveMatch(cur);
+    cur={id:Date.now()};
+  }
+  lastEl=d.el;
+  cur.n=nm(d);cur.h=d.h;cur.st=d.st;cur.g=d.g;cur.lg=lgs;cur.el=d.el;cur.fin=d.fin;
+  wr("padel_cur",cur);
+  if(cur.lg)saveMatch(cur);
+  render(d);
+  if(view==="stats"&&!sel)renderStats();
+}
+
+/* ---------- Namen ---------- */
+function fillNames(){
+  const n=names||(cur&&cur.n)||["Claudio","Alessandro"];
+  $("in0").value=n[0];$("in1").value=n[1];
+}
+$("bNames").onclick=()=>{
+  const a=$("in0").value.trim().replace(/\|/g,""),b=$("in1").value.trim().replace(/\|/g,"");
+  if(!a||!b){alert("Bitte beide Namen eingeben.");return}
+  names=[a.slice(0,12),b.slice(0,12)];
+  wr("padel_names",names);
+  if(cur){cur.n=names;wr("padel_cur",cur);if(cur.lg&&matches.some(x=>x.id===cur.id))saveMatch(cur)}
+  if(lastD)render(lastD);else{$("n0").textContent=names[0];$("n1").textContent=names[1]}
+  fetch(`https://ntfy.sh/${T}-cmd`,{method:"POST",body:names[0]+"|"+names[1]})
+    .then(r=>alert(r.ok?"Namen gespeichert und für die Uhr bereitgestellt.":"Gespeichert, aber Senden an die Uhr fehlgeschlagen."))
+    .catch(()=>alert("Gespeichert, aber ohne Internet nicht an die Uhr gesendet."));
+};
+$("n0").onclick=$("n1").onclick=()=>show("matches");
+
+/* ---------- Zahlengrösse ---------- */
+function showScale(){$("scaleVal").textContent=Math.round(numScale*100)+"%"}
+$("bSm").onclick=()=>{numScale=Math.max(0.3,Math.round((numScale-0.1)*10)/10);wr("padel_scale",numScale);showScale();fit()};
+$("bLg").onclick=()=>{numScale=Math.min(1.2,Math.round((numScale+0.1)*10)/10);wr("padel_scale",numScale);showScale();fit()};
+showScale();
+
+/* ---------- Statistik ---------- */
+function calc(lg){
+  lg=String(lg||"");
+  const r={pts:[0,0],own:[0,0],ownW:[0,0],ret:[0,0],retW:[0,0],best:[0,0],mom:[0]};
+  let last=-1,run=0,diff=0;
+  for(const ch of lg){
+    const c=+ch,w=c%2,s=c>>1,o=1-s;
+    r.pts[w]++;
+    r.own[s]++;if(w===s)r.ownW[s]++;
+    r.ret[o]++;if(w===o)r.retW[o]++;
+    if(w===last)run++;else{run=1;last=w}
+    if(run>r.best[w])r.best[w]=run;
+    diff+=w===0?1:-1;r.mom.push(diff);
+  }
+  return r;
+}
+const pct=(a,b)=>b?Math.round(100*a/b):0;
+function srow(label,ta,tb,x,y){
+  const w=(x+y)?100*x/(x+y):50;
+  return `<div class="st"><div class="l"><span>${ta}</span><em>${label}</em><span>${tb}</span></div><div class="bar"><i style="width:${w}%"></i><i style="width:${100-w}%"></i></div></div>`;
+}
+function momentum(mom){
+  const W=600,H=200,n=Math.max(mom.length-1,1);
+  const mx=Math.max(3,...mom.map(Math.abs));
+  const pts=mom.map((v,i)=>`${(i/n*W).toFixed(1)},${(H/2-v/mx*(H/2-12)).toFixed(1)}`).join(" ");
+  return `<svg viewBox="0 0 ${W} ${H}"><rect x="0" y="0" width="${W}" height="${H/2}" fill="#2b7fff14"/><rect x="0" y="${H/2}" width="${W}" height="${H/2}" fill="#ff4f7b14"/><line x1="0" y1="${H/2}" x2="${W}" y2="${H/2}" stroke="#ffffff55" stroke-dasharray="5 5"/><polyline points="${pts}" fill="none" stroke="#e6ff3d" stroke-width="3" stroke-linejoin="round"/></svg>`;
+}
+const resTxt=m=>(m.h||[]).map(s=>s[0]+":"+s[1]).join("  ")||"–";
+const dateTxt=id=>new Date(id).toLocaleString("de-CH",{dateStyle:"short",timeStyle:"short"});
+
+function renderStats(){
+  const b=$("statsBody");
+  try{
+    const m=sel||cur||matches[0];
+    if(!m||!m.lg){b.innerHTML='<div class="card">Noch keine Punkte erfasst. (Die Uhr hat noch kein Protokoll gesendet.)</div>';return}
+    const s=calc(m.lg),n=m.n||["Spieler 1","Spieler 2"];
+    const o=[pct(s.ownW[0],s.own[0]),pct(s.ownW[1],s.own[1])];
+    const r=[pct(s.retW[0],s.ret[0]),pct(s.retW[1],s.ret[1])];
+    const tot=s.pts[0]+s.pts[1];
+    b.innerHTML=`<div class="card">
+      <div class="hd"><span>${n[0]} – ${n[1]}</span><span class="res">${resTxt(m)}</span></div>
+      <div class="sub">${dateTxt(m.id)} · ${tot} Punkte${m.fin?"":" · läuft / nicht beendet"}</div>
+      ${srow("Punkte gesamt",s.pts[0],s.pts[1],s.pts[0],s.pts[1])}
+      ${srow("Eigener Aufschlag gewonnen",`${o[0]}% (${s.ownW[0]}/${s.own[0]})`,`${o[1]}% (${s.ownW[1]}/${s.own[1]})`,o[0],o[1])}
+      ${srow("Return gewonnen",`${r[0]}% (${s.retW[0]}/${s.ret[0]})`,`${r[1]}% (${s.retW[1]}/${s.ret[1]})`,r[0],r[1])}
+      ${srow("Längste Serie",s.best[0],s.best[1],s.best[0],s.best[1])}
+    </div>
+    <div class="card"><div class="hd"><span>Momentum</span></div>
+      <div class="sub">Über der Linie führt ${n[0]}, unter der Linie ${n[1]}.</div>
+      ${momentum(s.mom)}</div>`;
+  }catch(err){
+    b.innerHTML='<div class="card">Fehler in der Statistik: '+String(err&&err.message||err)+'</div>';
+  }
+}
+
+/* ---------- Matchliste ---------- */
+function winner(m){
+  if(!m.st)return -1;
+  if(m.st[0]>m.st[1])return 0;
+  if(m.st[1]>m.st[0])return 1;
+  return -1;
+}
+function renderMatches(){
+  const w=[0,0];let n=names||["Claudio","Alessandro"];
+  matches.forEach(m=>{const k=winner(m);if(k>=0)w[k]++});
+  $("totals").innerHTML=`<div class="sub">Gesamtbilanz (nach Position links/rechts)</div><div class="tot"><span>${matches.length} Matches</span><span>${n[0]} <b>${w[0]}</b></span><span>${n[1]} <b>${w[1]}</b></span></div>`;
+  $("list").innerHTML=matches.length?matches.map(m=>`<div class="card"><div class="mrow"><div data-open="${m.id}" style="flex:1"><div class="hd"><span>${(m.n||["",""]).join(" – ")}</span><span class="res">${resTxt(m)}</span></div><div class="sub">${dateTxt(m.id)} · ${String(m.lg||"").length} Punkte</div></div><button class="x" data-del="${m.id}">✕</button></div></div>`).join(""):'<div class="card">Noch keine gespeicherten Matches.</div>';
+}
+$("list").addEventListener("click",e=>{
+  const o=e.target.closest("[data-open]"),d=e.target.closest("[data-del]");
+  if(d){
+    if(confirm("Match löschen?")){matches=matches.filter(m=>m.id!==+d.dataset.del);wr("padel_matches",matches);renderMatches()}
+  }else if(o){
+    sel=matches.find(m=>m.id===+o.dataset.open)||null;show("stats");
+  }
+});
+$("bSave").onclick=()=>{
+  if(cur&&cur.lg){saveMatch(cur);renderMatches();alert("Match gespeichert.")}
+  else alert("Es gibt noch kein laufendes Match.");
+};
+$("bExp").onclick=()=>{
+  const blob=new Blob([JSON.stringify(matches,null,1)],{type:"application/json"});
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);
+  a.download="padel-matches-"+new Date().toISOString().slice(0,10)+".json";
+  document.body.appendChild(a);a.click();a.remove();
+};
+$("bImp").onclick=()=>$("fImp").click();
+$("fImp").onchange=e=>{
+  const f=e.target.files[0];if(!f)return;
+  const rdr=new FileReader();
+  rdr.onload=()=>{
+    try{
+      const arr=JSON.parse(rdr.result);
+      if(!Array.isArray(arr))throw 0;
+      arr.forEach(m=>{if(m&&m.id&&!matches.some(x=>x.id===m.id))matches.push(m)});
+      matches.sort((a,b)=>b.id-a.id);wr("padel_matches",matches);renderMatches();
+      alert("Import fertig.");
+    }catch(_){alert("Datei nicht lesbar.")}
+  };
+  rdr.readAsText(f);e.target.value="";
+};
+
+/* ---------- Reiter ---------- */
+function show(v){
+  view=v;
+  $("app").style.display=v==="live"?"grid":"none";
+  $("stats").style.display=v==="stats"?"block":"none";
+  $("matches").style.display=v==="matches"?"block":"none";
+  document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("on",b.dataset.v===v));
+  if(v==="live"){sel=null;fit();setTimeout(fit,200)}
+  if(v==="stats")renderStats();
+  if(v==="matches"){fillNames();renderMatches();showScale()}
+}
+document.querySelectorAll("#nav button").forEach(b=>b.onclick=()=>{if(b.dataset.v==="stats")sel=null;show(b.dataset.v)});
+
+window.addEventListener("resize",fit);
+window.addEventListener("orientationchange",()=>setTimeout(fit,300));
+if(document.fonts&&document.fonts.ready){document.fonts.ready.then(fit)}
+if(document.fonts&&document.fonts.load){
+  document.fonts.load("italic 900 100px Roboto","0123456789").then(fit).catch(()=>{});
+}
+if(window.ResizeObserver){const ro=new ResizeObserver(()=>fit());ro.observe($("pan0"));ro.observe($("pan1"))}
+setTimeout(fit,500);setTimeout(fit,1500);
+fit();
+
+/* ---------- Verbindung ---------- */
+const es=new EventSource(`https://ntfy.sh/${T}/sse?since=latest`);
+es.onopen=()=>$("st").textContent=V+"verbunden";
+es.onerror=()=>$("st").textContent=V+"Verbindung unterbrochen";
+es.onmessage=e=>{
+  try{
+    const m=JSON.parse(e.data);
+    if(m.event!=="message")return;
+    const d=JSON.parse(m.message);
+    onData(d);
+    $("st").textContent=V+"live · "+String(d.lg||"").length+" Punkte";
+  }catch(err){
+    $("st").textContent=V+"Fehler: "+String(err&&err.message||err);
+  }
+};
+</script></body></html>
