@@ -23,6 +23,7 @@ html,body{height:100%;background:#0a0f1c;color:#fff;font-family:var(--ui);overfl
 .gbox{min-width:16vw;background:#ffffff12;border-radius:2.5vh;display:flex;align-items:center;justify-content:center;font-family:var(--num);font-size:min(12vh,9vw);font-weight:900;font-style:italic;padding:0 2vw;line-height:1.15}
 .gsep{font-family:var(--num);font-size:min(10vh,8vw);font-weight:900;opacity:.6}
 .glabel{font-size:min(2.4vh,2vw);opacity:.6;text-transform:uppercase;letter-spacing:.2em;text-align:center}
+#srv{min-height:3.6vh;margin-top:.8vh;text-align:center;font-size:min(3.2vh,2.6vw);font-weight:800;color:var(--y);letter-spacing:.03em}
 .main{display:grid;grid-template-columns:minmax(0,1fr) 16vw minmax(0,1fr);gap:1.5vw;min-height:0}
 .pan{border-radius:3vh;display:flex;align-items:center;justify-content:center;border:2px solid;position:relative;overflow:hidden;min-width:0;min-height:0}
 .pan.l{background:linear-gradient(135deg,#12305f,#0c1c3a);border-color:var(--a);box-shadow:0 0 4vh #2b7fff55 inset}
@@ -69,8 +70,9 @@ svg{width:100%;height:auto;display:block;margin-top:1vh}
 <div id="app">
   <div class="top"><div id="n0" class="name">Claudio</div><div id="time">00:00</div><div id="n1" class="name">Alessandro</div></div>
   <div>
-    <div class="glabel">Games</div>
+    <div class="glabel"><span id="mode">Einzel</span> · Games</div>
     <div class="games"><div id="g0" class="gbox">0</div><div class="gsep">:</div><div id="g1" class="gbox">0</div></div>
+    <div id="srv"></div>
   </div>
   <div class="main">
     <div class="pan l" id="pan0"><div id="s0" class="side"></div><div class="pts"><span id="p0">0</span></div></div>
@@ -83,7 +85,7 @@ svg{width:100%;height:auto;display:block;margin-top:1vh}
 <div id="matches" class="page">
   <h1>Matches</h1>
   <div class="card">
-    <div class="sub">Spielernamen (links = Up-Taste, rechts = Down-Taste)</div>
+    <div class="sub">Spielernamen im Einzel (links = Up-Taste, rechts = Down-Taste)</div>
     <input id="in0" class="inp" maxlength="12" placeholder="Spieler 1">
     <input id="in1" class="inp" maxlength="12" placeholder="Spieler 2">
     <button class="btn pri" id="bNames">Übernehmen</button>
@@ -108,12 +110,12 @@ svg{width:100%;height:auto;display:block;margin-top:1vh}
   <button data-v="stats">Statistik</button>
   <button data-v="matches">Matches</button>
 </div>
-<div id="st">v7 · warte auf Uhr…</div>
+<div id="st">v8 · warte auf Uhr…</div>
 
 <script>
 const T="padel-cv-7k3q9x2m4w8d";
 if(location.search.indexOf("reset")>-1){try{localStorage.clear()}catch(_){}location.replace(location.pathname);}
-const V="v7 · ";
+const V="v8 · ";
 const $=id=>document.getElementById(id);
 const rd=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(_){return d}};
 const wr=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(_){}};
@@ -157,9 +159,12 @@ function render(d){
   $("p0").parentElement.classList.toggle("txt",!!d.fin);
   $("p1").parentElement.classList.toggle("txt",!!d.fin);
   $("g0").textContent=d.g[0];$("g1").textContent=d.g[1];
+  $("mode").textContent=d.dbl?"Doppel":"Einzel";
+  const who=(d.dbl&&d.sn)?d.sn:n[d.sv];
   const sn=(d.dbl&&d.sn)?" "+d.sn:"";
   $("s0").textContent=(d.sv===0&&!d.fin)?"● "+d.sd+sn+(d.tb?" · TB":""):"";
   $("s1").textContent=(d.sv===1&&!d.fin)?"● "+d.sd+sn+(d.tb?" · TB":""):"";
+  $("srv").textContent=d.fin?"":"● Aufschlag: "+who+" · "+(d.sd==="R"?"rechts":"links")+(d.tb?" · Tiebreak":"");
   $("hist").innerHTML=d.h.map((s,i)=>`<div class="row"><small>Satz ${i+1}</small><b>${s[0]}:${s[1]}</b></div>`).join("");
   base=d.el;recv=Date.now();fin=d.fin;
   fit();setTimeout(fit,300);
@@ -261,104 +266,6 @@ function renderStats(){
     const tot=s.pts[0]+s.pts[1];
     b.innerHTML=`<div class="card">
       <div class="hd"><span>${n[0]} – ${n[1]}</span><span class="res">${resTxt(m)}</span></div>
-      <div class="sub">${dateTxt(m.id)} · ${tot} Punkte${m.dbl?" · Doppel":""}${m.fin?"":" · läuft / nicht beendet"}</div>
-      ${srow("Punkte gesamt",s.pts[0],s.pts[1],s.pts[0],s.pts[1])}
-      ${srow("Eigener Aufschlag gewonnen",`${o[0]}% (${s.ownW[0]}/${s.own[0]})`,`${o[1]}% (${s.ownW[1]}/${s.own[1]})`,o[0],o[1])}
-      ${srow("Return gewonnen",`${r[0]}% (${s.retW[0]}/${s.ret[0]})`,`${r[1]}% (${s.retW[1]}/${s.ret[1]})`,r[0],r[1])}
-      ${srow("Längste Serie",s.best[0],s.best[1],s.best[0],s.best[1])}
-    </div>
-    <div class="card"><div class="hd"><span>Momentum</span></div>
-      <div class="sub">Über der Linie führt ${n[0]}, unter der Linie ${n[1]}.</div>
-      ${momentum(s.mom)}</div>`;
-  }catch(err){
-    b.innerHTML='<div class="card">Fehler in der Statistik: '+String(err&&err.message||err)+'</div>';
-  }
-}
+      <div class="sub">${dateTxt(m.id)} · ${tot} Punkte · ${m.dbl?"Doppel":"Einzel"}${m.fin?"":" · läuft / nicht beendet"}</div>
+      
 
-/* ---------- Matchliste ---------- */
-function winner(m){
-  if(!m.st)return -1;
-  if(m.st[0]>m.st[1])return 0;
-  if(m.st[1]>m.st[0])return 1;
-  return -1;
-}
-function renderMatches(){
-  const w=[0,0];let n=names||["Claudio","Alessandro"];
-  matches.forEach(m=>{const k=winner(m);if(k>=0)w[k]++});
-  $("totals").innerHTML=`<div class="sub">Gesamtbilanz (nach Position links/rechts)</div><div class="tot"><span>${matches.length} Matches</span><span>${n[0]} <b>${w[0]}</b></span><span>${n[1]} <b>${w[1]}</b></span></div>`;
-  $("list").innerHTML=matches.length?matches.map(m=>`<div class="card"><div class="mrow"><div data-open="${m.id}" style="flex:1"><div class="hd"><span>${(m.n||["",""]).join(" – ")}</span><span class="res">${resTxt(m)}</span></div><div class="sub">${dateTxt(m.id)} · ${String(m.lg||"").length} Punkte${m.dbl?" · Doppel":""}</div></div><button class="x" data-del="${m.id}">✕</button></div></div>`).join(""):'<div class="card">Noch keine gespeicherten Matches.</div>';
-}
-$("list").addEventListener("click",e=>{
-  const o=e.target.closest("[data-open]"),d=e.target.closest("[data-del]");
-  if(d){
-    if(confirm("Match löschen?")){matches=matches.filter(m=>m.id!==+d.dataset.del);wr("padel_matches",matches);renderMatches()}
-  }else if(o){
-    sel=matches.find(m=>m.id===+o.dataset.open)||null;show("stats");
-  }
-});
-$("bSave").onclick=()=>{
-  if(cur&&cur.lg){saveMatch(cur);renderMatches();alert("Match gespeichert.")}
-  else alert("Es gibt noch kein laufendes Match.");
-};
-$("bExp").onclick=()=>{
-  const blob=new Blob([JSON.stringify(matches,null,1)],{type:"application/json"});
-  const a=document.createElement("a");
-  a.href=URL.createObjectURL(blob);
-  a.download="padel-matches-"+new Date().toISOString().slice(0,10)+".json";
-  document.body.appendChild(a);a.click();a.remove();
-};
-$("bImp").onclick=()=>$("fImp").click();
-$("fImp").onchange=e=>{
-  const f=e.target.files[0];if(!f)return;
-  const rdr=new FileReader();
-  rdr.onload=()=>{
-    try{
-      const arr=JSON.parse(rdr.result);
-      if(!Array.isArray(arr))throw 0;
-      arr.forEach(m=>{if(m&&m.id&&!matches.some(x=>x.id===m.id))matches.push(m)});
-      matches.sort((a,b)=>b.id-a.id);wr("padel_matches",matches);renderMatches();
-      alert("Import fertig.");
-    }catch(_){alert("Datei nicht lesbar.")}
-  };
-  rdr.readAsText(f);e.target.value="";
-};
-
-/* ---------- Reiter ---------- */
-function show(v){
-  view=v;
-  $("app").style.display=v==="live"?"grid":"none";
-  $("stats").style.display=v==="stats"?"block":"none";
-  $("matches").style.display=v==="matches"?"block":"none";
-  document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("on",b.dataset.v===v));
-  if(v==="live"){sel=null;fit();setTimeout(fit,200)}
-  if(v==="stats")renderStats();
-  if(v==="matches"){fillNames();renderMatches();showScale()}
-}
-document.querySelectorAll("#nav button").forEach(b=>b.onclick=()=>{if(b.dataset.v==="stats")sel=null;show(b.dataset.v)});
-
-window.addEventListener("resize",fit);
-window.addEventListener("orientationchange",()=>setTimeout(fit,300));
-if(document.fonts&&document.fonts.ready){document.fonts.ready.then(fit)}
-if(document.fonts&&document.fonts.load){
-  document.fonts.load("italic 900 100px Roboto","0123456789").then(fit).catch(()=>{});
-}
-if(window.ResizeObserver){const ro=new ResizeObserver(()=>fit());ro.observe($("pan0"));ro.observe($("pan1"))}
-setTimeout(fit,500);setTimeout(fit,1500);
-fit();
-
-/* ---------- Verbindung ---------- */
-const es=new EventSource(`https://ntfy.sh/${T}/sse?since=latest`);
-es.onopen=()=>$("st").textContent=V+"verbunden";
-es.onerror=()=>$("st").textContent=V+"Verbindung unterbrochen";
-es.onmessage=e=>{
-  try{
-    const m=JSON.parse(e.data);
-    if(m.event!=="message")return;
-    const d=JSON.parse(m.message);
-    onData(d);
-    $("st").textContent=V+"live · "+String(d.lg||"").length+" Punkte"+(d.dbl?" · Doppel":"");
-  }catch(err){
-    $("st").textContent=V+"Fehler: "+String(err&&err.message||err);
-  }
-};
-</script></body></html>
