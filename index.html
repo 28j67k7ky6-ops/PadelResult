@@ -24,11 +24,10 @@ html,body{height:100%;background:#0a0f1c;color:#fff;font-family:var(--ui);overfl
 .ini.on{background:var(--y);color:#000;box-shadow:0 0 3vh var(--y)}
 #time{font-family:var(--num);font-weight:700;font-variant-numeric:tabular-nums;font-size:min(6vh,5vw);letter-spacing:.06em;opacity:.9}
 .games{display:flex;align-items:center;justify-content:center;gap:3vw}
-.gbox{min-width:12vw;background:#ffffff12;border-radius:2vh;display:flex;align-items:center;justify-content:center;font-family:var(--num);font-size:min(7vh,5.5vw);font-weight:900;font-style:italic;padding:0 1.5vw;line-height:1.1}
-.gsep{font-family:var(--num);font-size:min(6vh,5vw);font-weight:900;opacity:.6}
+.gbox{min-width:16vw;background:#ffffff12;border-radius:2.5vh;display:flex;align-items:center;justify-content:center;font-family:var(--num);font-size:min(13vh,10vw);font-weight:900;font-style:italic;padding:0 2vw;line-height:1.1}
+.gsep{font-family:var(--num);font-size:min(10vh,8vw);font-weight:900;opacity:.6}
 .glabel{font-size:min(2.4vh,2vw);opacity:.6;text-transform:uppercase;letter-spacing:.2em;text-align:center}
-#srv{min-height:2.8vh;margin-top:.4vh;text-align:center;font-size:min(2.6vh,2.2vw);font-weight:800;color:var(--y);letter-spacing:.03em}
-.main{display:grid;grid-template-columns:minmax(0,1fr) 26vw minmax(0,1fr);gap:1.5vw;min-height:0;align-items:center}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 32vw minmax(0,1fr);gap:1.5vw;min-height:0;align-items:center}
 .pan{border-radius:3vh;display:flex;align-items:center;justify-content:center;border:2px solid;position:relative;overflow:hidden;min-width:0;height:44vh;max-height:100%}
 .pan.c0{background:linear-gradient(135deg,#12305f,#0c1c3a);border-color:var(--a);box-shadow:0 0 4vh #2b7fff55 inset}
 .pan.c1{background:linear-gradient(225deg,#5f1230,#3a0c1c);border-color:var(--b);box-shadow:0 0 4vh #ff4f7b55 inset}
@@ -40,7 +39,7 @@ html,body{height:100%;background:#0a0f1c;color:#fff;font-family:var(--ui);overfl
 .sets{display:flex;flex-direction:column;justify-content:center;gap:.8vh;min-width:0}
 .row{background:#ffffff14;border-radius:2vh;padding:.8vh .5vw 1vh;text-align:center;margin-top:.6vh}
 .row small{display:block;font-size:min(2.6vh,2vw);opacity:.7;letter-spacing:.08em;text-transform:uppercase}
-.row b{display:block;font-family:var(--num);font-size:min(10.5vh,7.6vw);line-height:1.05;font-weight:900;font-style:italic;white-space:nowrap}
+.row b{display:block;font-family:var(--num);font-size:min(16vh,11vw,calc((48vh / var(--rows,1) - 6.5vh) / 1.05));line-height:1.05;font-weight:900;font-style:italic;white-space:nowrap}
 #st{position:fixed;right:1vw;bottom:.5vh;font-size:1.6vh;opacity:.6;z-index:6}
 
 #nav{position:fixed;left:50%;bottom:1.2vh;transform:translateX(-50%);display:flex;gap:1vw;background:#ffffff1f;border-radius:99px;padding:.6vh 1vw;z-index:5;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
@@ -95,7 +94,6 @@ svg{width:100%;height:auto;display:block;margin-top:1vh}
   <div>
     <div class="glabel"><span id="mode">Einzel</span> · Games</div>
     <div class="games"><div id="g0" class="gbox">0</div><div class="gsep">:</div><div id="g1" class="gbox">0</div></div>
-    <div id="srv"></div>
   </div>
   <div class="main">
     <div class="pan c0" id="pan0"><div id="s0" class="side"></div><div class="pts"><span id="p0">0</span></div></div>
@@ -134,12 +132,12 @@ svg{width:100%;height:auto;display:block;margin-top:1vh}
   <button data-v="matches">Matches</button>
   <button id="bSwap">⇄ Seiten</button>
 </div>
-<div id="st">v16 · warte auf Uhr…</div>
+<div id="st">v19 · warte auf Uhr…</div>
 
 <script>
 const T="padel-cv-7k3q9x2m4w8d";
 if(location.search.indexOf("reset")>-1){try{localStorage.clear()}catch(_){}location.replace(location.pathname);}
-const V="v16 · ";
+const V="v19 · ";
 const $=id=>document.getElementById(id);
 const rd=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(_){return d}};
 const wr=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(_){}};
@@ -225,11 +223,10 @@ function render(d){
   $("p1").parentElement.classList.toggle("txt",!!d.fin);
   $("g0").textContent=d.g[L];$("g1").textContent=d.g[R];
   $("mode").textContent=d.dbl?"Doppel":"Einzel";
-  const who=(d.dbl&&d.sn)?d.sn:n[d.sv];
   const sn=(d.dbl&&d.sn)?" "+d.sn:"";
   $("s0").textContent=(d.sv===L&&!d.fin)?"● "+d.sd+sn+(d.tb?" · TB":""):"";
   $("s1").textContent=(d.sv===R&&!d.fin)?"● "+d.sd+sn+(d.tb?" · TB":""):"";
-  $("srv").textContent=d.fin?"":"● Aufschlag: "+who+" · "+(d.sd==="R"?"rechts":"links")+(d.tb?" · Tiebreak":"");
+  $("hist").style.setProperty("--rows",Math.max(1,d.h.length));
   $("hist").innerHTML=d.h.map((s,i)=>`<div class="row"><small>Satz ${i+1}</small><b>${s[L]}:${s[R]}</b></div>`).join("");
   const hint=d.h.length>0&&d.h.length!==swapAt&&!d.fin&&(d.g[0]+d.g[1])===0&&d.p[0]==="0"&&d.p[1]==="0";
   $("bSwap").classList.toggle("hint",hint);
