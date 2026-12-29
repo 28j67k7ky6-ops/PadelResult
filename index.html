@@ -14,24 +14,24 @@
   --num:"Roboto","Helvetica Neue",Arial,sans-serif}
 *{box-sizing:border-box;margin:0;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 html,body{height:100%;background:#0a0f1c;color:#fff;font-family:var(--ui);overflow:hidden}
-#app{height:100vh;height:100dvh;display:grid;grid-template-rows:auto auto minmax(0,1fr);padding:2vh 2vw 9vh;gap:1.5vh}
+#app{height:100vh;height:100dvh;display:grid;grid-template-rows:auto auto minmax(0,1fr);padding:1.5vh 2vw 8vh;gap:1vh}
 .top{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:2vw}
 .name{font-size:min(5vh,4vw);font-weight:800;padding:.4vh 2vw;border-radius:99px;justify-self:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;cursor:pointer}
 .name.srv{background:var(--y);color:#000;box-shadow:0 0 3vh var(--y)}
 #time{font-family:var(--num);font-weight:700;font-variant-numeric:tabular-nums;font-size:min(6vh,5vw);letter-spacing:.06em;opacity:.9}
 .games{display:flex;align-items:center;justify-content:center;gap:3vw}
-.gbox{min-width:16vw;background:#ffffff12;border-radius:2.5vh;display:flex;align-items:center;justify-content:center;font-family:var(--num);font-size:min(12vh,9vw);font-weight:900;font-style:italic;padding:0 2vw;line-height:1.15}
-.gsep{font-family:var(--num);font-size:min(10vh,8vw);font-weight:900;opacity:.6}
+.gbox{min-width:12vw;background:#ffffff12;border-radius:2vh;display:flex;align-items:center;justify-content:center;font-family:var(--num);font-size:min(7vh,5.5vw);font-weight:900;font-style:italic;padding:0 1.5vw;line-height:1.1}
+.gsep{font-family:var(--num);font-size:min(6vh,5vw);font-weight:900;opacity:.6}
 .glabel{font-size:min(2.4vh,2vw);opacity:.6;text-transform:uppercase;letter-spacing:.2em;text-align:center}
-#srv{min-height:3.6vh;margin-top:.8vh;text-align:center;font-size:min(3.2vh,2.6vw);font-weight:800;color:var(--y);letter-spacing:.03em}
+#srv{min-height:2.8vh;margin-top:.4vh;text-align:center;font-size:min(2.6vh,2.2vw);font-weight:800;color:var(--y);letter-spacing:.03em}
 .main{display:grid;grid-template-columns:minmax(0,1fr) 16vw minmax(0,1fr);gap:1.5vw;min-height:0}
 .pan{border-radius:3vh;display:flex;align-items:center;justify-content:center;border:2px solid;position:relative;overflow:hidden;min-width:0;min-height:0}
-.pan.l{background:linear-gradient(135deg,#12305f,#0c1c3a);border-color:var(--a);box-shadow:0 0 4vh #2b7fff55 inset}
-.pan.r{background:linear-gradient(225deg,#5f1230,#3a0c1c);border-color:var(--b);box-shadow:0 0 4vh #ff4f7b55 inset}
+.pan.c0{background:linear-gradient(135deg,#12305f,#0c1c3a);border-color:var(--a);box-shadow:0 0 4vh #2b7fff55 inset}
+.pan.c1{background:linear-gradient(225deg,#5f1230,#3a0c1c);border-color:var(--b);box-shadow:0 0 4vh #ff4f7b55 inset}
 .pts{font-family:var(--num);font-style:italic;font-weight:900;line-height:1;white-space:nowrap;text-shadow:0 0 3vh currentColor}
 .pts span{display:inline-block}
 .pts.txt{letter-spacing:.04em}
-.l .pts{color:#bcd7ff}.r .pts{color:#ffc2d3}
+.c0 .pts{color:#bcd7ff}.c1 .pts{color:#ffc2d3}
 .side{position:absolute;top:1.5vh;right:2vw;font-size:min(3.5vh,3vw);font-weight:800;color:var(--y)}
 .sets{display:flex;flex-direction:column;justify-content:center;gap:1.5vh;min-width:0}
 .row{background:#ffffff12;border-radius:2vh;padding:1.2vh .5vw;text-align:center;margin-top:1.2vh}
@@ -42,6 +42,8 @@ html,body{height:100%;background:#0a0f1c;color:#fff;font-family:var(--ui);overfl
 #nav{position:fixed;left:50%;bottom:1.2vh;transform:translateX(-50%);display:flex;gap:1vw;background:#ffffff1f;border-radius:99px;padding:.6vh 1vw;z-index:5;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 #nav button{background:none;border:0;color:#fff;font-size:max(2.2vh,14px);padding:.9vh 3vw;border-radius:99px;opacity:.75;font-family:inherit}
 #nav button.on{background:var(--y);color:#000;opacity:1;font-weight:800}
+#nav button.hint{animation:blink 1s infinite;opacity:1;font-weight:800}
+@keyframes blink{50%{background:var(--y);color:#000}}
 
 .page{display:none;position:absolute;inset:0;overflow:auto;padding:3vh 4vw 12vh;-webkit-overflow-scrolling:touch}
 .page h1{font-size:max(3.4vh,20px);margin-bottom:2vh}
@@ -75,9 +77,9 @@ svg{width:100%;height:auto;display:block;margin-top:1vh}
     <div id="srv"></div>
   </div>
   <div class="main">
-    <div class="pan l" id="pan0"><div id="s0" class="side"></div><div class="pts"><span id="p0">0</span></div></div>
+    <div class="pan c0" id="pan0"><div id="s0" class="side"></div><div class="pts"><span id="p0">0</span></div></div>
     <div class="sets"><div class="glabel">Sätze</div><div id="hist"></div></div>
-    <div class="pan r" id="pan1"><div id="s1" class="side"></div><div class="pts"><span id="p1">0</span></div></div>
+    <div class="pan c1" id="pan1"><div id="s1" class="side"></div><div class="pts"><span id="p1">0</span></div></div>
   </div>
 </div>
 
@@ -85,13 +87,13 @@ svg{width:100%;height:auto;display:block;margin-top:1vh}
 <div id="matches" class="page">
   <h1>Matches</h1>
   <div class="card">
-    <div class="sub">Spielernamen im Einzel (links = Up-Taste, rechts = Down-Taste)</div>
+    <div class="sub">Spielernamen im Einzel (Spieler 1 = Up-Taste, Spieler 2 = Down-Taste)</div>
     <input id="in0" class="inp" maxlength="12" placeholder="Spieler 1">
     <input id="in1" class="inp" maxlength="12" placeholder="Spieler 2">
     <button class="btn pri" id="bNames">Übernehmen</button>
   </div>
   <div class="card">
-    <div class="sub">Zahlengrösse (Live-Anzeige) · <span id="scaleVal">80%</span></div>
+    <div class="sub">Zahlengrösse (Live-Anzeige) · <span id="scaleVal">100%</span></div>
     <button class="btn" id="bSm">Kleiner</button>
     <button class="btn" id="bLg">Grösser</button>
   </div>
@@ -109,13 +111,14 @@ svg{width:100%;height:auto;display:block;margin-top:1vh}
   <button data-v="live" class="on">Live</button>
   <button data-v="stats">Statistik</button>
   <button data-v="matches">Matches</button>
+  <button id="bSwap">⇄ Seiten</button>
 </div>
-<div id="st">v8 · warte auf Uhr…</div>
+<div id="st">v11 · warte auf Uhr…</div>
 
 <script>
 const T="padel-cv-7k3q9x2m4w8d";
 if(location.search.indexOf("reset")>-1){try{localStorage.clear()}catch(_){}location.replace(location.pathname);}
-const V="v8 · ";
+const V="v11 · ";
 const $=id=>document.getElementById(id);
 const rd=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(_){return d}};
 const wr=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(_){}};
@@ -123,49 +126,69 @@ const wr=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(_){}};
 let matches=rd("padel_matches",[]);
 let cur=rd("padel_cur",null);
 let names=rd("padel_names",null);
-let numScale=rd("padel_scale",0.8);
+let numScale=rd("padel_scale10",1.0);
+let swapped=rd("padel_swapped",false);
+let swapAt=rd("padel_swapAt",0);
 let lastD=null;
 let sel=null,view="live";
 let base=0,recv=Date.now(),fin=false,lastEl=cur?cur.el||0:0;
 const nm=d=>(d.dbl?d.n:(names||d.n));
 
-if(names){$("n0").textContent=names[0];$("n1").textContent=names[1]}
+/* ---------- Seiten wechseln (nur Anzeige) ---------- */
+function paintIdle(){
+  const L=swapped?1:0,R=1-L;
+  $("pan0").className="pan c"+L;
+  $("pan1").className="pan c"+R;
+  $("bSwap").classList.toggle("on",swapped);
+  if(names){$("n0").textContent=names[L];$("n1").textContent=names[R]}
+}
+$("bSwap").onclick=()=>{
+  swapped=!swapped;
+  swapAt=lastD?lastD.h.length:0;
+  wr("padel_swapped",swapped);wr("padel_swapAt",swapAt);
+  paintIdle();
+  if(lastD)render(lastD);
+  if(view!=="live")show("live");
+};
+paintIdle();
 
 /* ---------- Live-Anzeige ---------- */
+/* Schriftgroesse aus Bildschirmgroesse und Zeichenzahl, ohne Messen */
 function fit(){
-  [["p0","pan0"],["p1","pan1"]].forEach(([a,b])=>{
-    const el=$(a),box=$(b);
-    if(!el.textContent||!box.clientWidth||!box.clientHeight)return;
-    const maxW=box.clientWidth*0.78*numScale,maxH=box.clientHeight*0.62*numScale;
-    let lo=10,hi=Math.max(box.clientWidth,box.clientHeight);
-    for(let i=0;i<16;i++){
-      const mid=(lo+hi)/2;
-      el.style.fontSize=mid+"px";
-      const r=el.getBoundingClientRect();
-      if(r.width<=maxW&&r.height<=maxH)lo=mid;else hi=mid;
-    }
-    el.style.fontSize=lo+"px";
+  const vw=window.innerWidth,vh=window.innerHeight;
+  ["p0","p1"].forEach(a=>{
+    const el=$(a);
+    const len=Math.max(1,(el.textContent||"").length);
+    const byH=vh*0.36;
+    const byW=(vw*0.36)/(len*0.66+0.15);
+    el.style.fontSize=Math.max(24,Math.min(byH,byW)*numScale)+"px";
   });
 }
 
 function render(d){
+  lastD=d;
   const n=nm(d);
-  $("n0").textContent=n[0];$("n1").textContent=n[1];
-  $("n0").classList.toggle("srv",d.sv===0&&!d.fin);
-  $("n1").classList.toggle("srv",d.sv===1&&!d.fin);
-  let p0=d.p[0],p1=d.p[1];
-  if(d.fin){const w=d.st[0]>d.st[1]?0:1;p0=w===0?"WIN":"";p1=w===1?"WIN":""}
-  $("p0").textContent=p0;$("p1").textContent=p1;
+  const L=swapped?1:0,R=1-L;
+  $("pan0").className="pan c"+L;
+  $("pan1").className="pan c"+R;
+  $("n0").textContent=n[L];$("n1").textContent=n[R];
+  $("n0").classList.toggle("srv",d.sv===L&&!d.fin);
+  $("n1").classList.toggle("srv",d.sv===R&&!d.fin);
+  let pl=d.p[L],pr=d.p[R];
+  if(d.fin){const w=d.st[0]>d.st[1]?0:1;pl=(w===L)?"WIN":"";pr=(w===R)?"WIN":""}
+  $("p0").textContent=pl;$("p1").textContent=pr;
   $("p0").parentElement.classList.toggle("txt",!!d.fin);
   $("p1").parentElement.classList.toggle("txt",!!d.fin);
-  $("g0").textContent=d.g[0];$("g1").textContent=d.g[1];
+  $("g0").textContent=d.g[L];$("g1").textContent=d.g[R];
   $("mode").textContent=d.dbl?"Doppel":"Einzel";
   const who=(d.dbl&&d.sn)?d.sn:n[d.sv];
   const sn=(d.dbl&&d.sn)?" "+d.sn:"";
-  $("s0").textContent=(d.sv===0&&!d.fin)?"● "+d.sd+sn+(d.tb?" · TB":""):"";
-  $("s1").textContent=(d.sv===1&&!d.fin)?"● "+d.sd+sn+(d.tb?" · TB":""):"";
+  $("s0").textContent=(d.sv===L&&!d.fin)?"● "+d.sd+sn+(d.tb?" · TB":""):"";
+  $("s1").textContent=(d.sv===R&&!d.fin)?"● "+d.sd+sn+(d.tb?" · TB":""):"";
   $("srv").textContent=d.fin?"":"● Aufschlag: "+who+" · "+(d.sd==="R"?"rechts":"links")+(d.tb?" · Tiebreak":"");
-  $("hist").innerHTML=d.h.map((s,i)=>`<div class="row"><small>Satz ${i+1}</small><b>${s[0]}:${s[1]}</b></div>`).join("");
+  $("hist").innerHTML=d.h.map((s,i)=>`<div class="row"><small>Satz ${i+1}</small><b>${s[L]}:${s[R]}</b></div>`).join("");
+  const hint=d.h.length>0&&d.h.length!==swapAt&&!d.fin&&(d.g[0]+d.g[1])===0&&d.p[0]==="0"&&d.p[1]==="0";
+  $("bSwap").classList.toggle("hint",hint);
   base=d.el;recv=Date.now();fin=d.fin;
   fit();setTimeout(fit,300);
 }
@@ -192,6 +215,8 @@ function onData(d){
   if(!cur||d.el<lastEl-5){
     if(cur&&cur.lg&&String(cur.lg).length>0)saveMatch(cur);
     cur={id:Date.now()};
+    /* neues Match: Seiten zuruecksetzen */
+    swapped=false;swapAt=0;wr("padel_swapped",false);wr("padel_swapAt",0);
   }
   lastEl=d.el;
   cur.n=nm(d);cur.h=d.h;cur.st=d.st;cur.g=d.g;cur.lg=lgs;cur.el=d.el;cur.fin=d.fin;cur.dbl=!!d.dbl;
@@ -212,7 +237,7 @@ $("bNames").onclick=()=>{
   names=[a.slice(0,12),b.slice(0,12)];
   wr("padel_names",names);
   if(cur){cur.n=names;wr("padel_cur",cur);if(cur.lg&&matches.some(x=>x.id===cur.id))saveMatch(cur)}
-  if(lastD)render(lastD);else{$("n0").textContent=names[0];$("n1").textContent=names[1]}
+  if(lastD)render(lastD);else paintIdle();
   fetch(`https://ntfy.sh/${T}-cmd`,{method:"POST",body:names[0]+"|"+names[1]})
     .then(r=>alert(r.ok?"Namen gespeichert und für die Uhr bereitgestellt.":"Gespeichert, aber Senden an die Uhr fehlgeschlagen."))
     .catch(()=>alert("Gespeichert, aber ohne Internet nicht an die Uhr gesendet."));
@@ -221,8 +246,8 @@ $("n0").onclick=$("n1").onclick=()=>show("matches");
 
 /* ---------- Zahlengrösse ---------- */
 function showScale(){$("scaleVal").textContent=Math.round(numScale*100)+"%"}
-$("bSm").onclick=()=>{numScale=Math.max(0.3,Math.round((numScale-0.1)*10)/10);wr("padel_scale",numScale);showScale();fit()};
-$("bLg").onclick=()=>{numScale=Math.min(1.2,Math.round((numScale+0.1)*10)/10);wr("padel_scale",numScale);showScale();fit()};
+$("bSm").onclick=()=>{numScale=Math.max(0.3,Math.round((numScale-0.1)*10)/10);wr("padel_scale10",numScale);showScale();fit()};
+$("bLg").onclick=()=>{numScale=Math.min(1.5,Math.round((numScale+0.1)*10)/10);wr("padel_scale10",numScale);showScale();fit()};
 showScale();
 
 /* ---------- Statistik ---------- */
@@ -267,5 +292,43 @@ function renderStats(){
     b.innerHTML=`<div class="card">
       <div class="hd"><span>${n[0]} – ${n[1]}</span><span class="res">${resTxt(m)}</span></div>
       <div class="sub">${dateTxt(m.id)} · ${tot} Punkte · ${m.dbl?"Doppel":"Einzel"}${m.fin?"":" · läuft / nicht beendet"}</div>
-      
+      ${srow("Punkte gesamt",s.pts[0],s.pts[1],s.pts[0],s.pts[1])}
+      ${srow("Eigener Aufschlag gewonnen",`${o[0]}% (${s.ownW[0]}/${s.own[0]})`,`${o[1]}% (${s.ownW[1]}/${s.own[1]})`,o[0],o[1])}
+      ${srow("Return gewonnen",`${r[0]}% (${s.retW[0]}/${s.ret[0]})`,`${r[1]}% (${s.retW[1]}/${s.ret[1]})`,r[0],r[1])}
+      ${srow("Längste Serie",s.best[0],s.best[1],s.best[0],s.best[1])}
+    </div>
+    <div class="card"><div class="hd"><span>Momentum</span></div>
+      <div class="sub">Über der Linie führt ${n[0]}, unter der Linie ${n[1]}.</div>
+      ${momentum(s.mom)}</div>`;
+  }catch(err){
+    b.innerHTML='<div class="card">Fehler in der Statistik: '+String(err&&err.message||err)+'</div>';
+  }
+}
 
+/* ---------- Matchliste ---------- */
+function winner(m){
+  if(!m.st)return -1;
+  if(m.st[0]>m.st[1])return 0;
+  if(m.st[1]>m.st[0])return 1;
+  return -1;
+}
+function renderMatches(){
+  const w=[0,0];let n=names||["Claudio","Alessandro"];
+  matches.forEach(m=>{const k=winner(m);if(k>=0)w[k]++});
+  $("totals").innerHTML=`<div class="sub">Gesamtbilanz (Spieler 1 / Spieler 2)</div><div class="tot"><span>${matches.length} Matches</span><span>${n[0]} <b>${w[0]}</b></span><span>${n[1]} <b>${w[1]}</b></span></div>`;
+  $("list").innerHTML=matches.length?matches.map(m=>`<div class="card"><div class="mrow"><div data-open="${m.id}" style="flex:1"><div class="hd"><span>${(m.n||["",""]).join(" – ")}</span><span class="res">${resTxt(m)}</span></div><div class="sub">${dateTxt(m.id)} · ${String(m.lg||"").length} Punkte · ${m.dbl?"Doppel":"Einzel"}</div></div><button class="x" data-del="${m.id}">✕</button></div></div>`).join(""):'<div class="card">Noch keine gespeicherten Matches.</div>';
+}
+$("list").addEventListener("click",e=>{
+  const o=e.target.closest("[data-open]"),d=e.target.closest("[data-del]");
+  if(d){
+    if(confirm("Match löschen?")){matches=matches.filter(m=>m.id!==+d.dataset.del);wr("padel_matches",matches);renderMatches()}
+  }else if(o){
+    sel=matches.find(m=>m.id===+o.dataset.open)||null;show("stats");
+  }
+});
+$("bSave").onclick=()=>{
+  if(cur&&cur.lg){saveMatch(cur);renderMatches();alert("Match gespeichert.")}
+  else alert("Es gibt noch kein laufendes Match.");
+};
+$("bExp").onclick=()=>{
+  const blob=new Blob([JSON.stringify(mat
