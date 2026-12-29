@@ -20,7 +20,7 @@ html,body{height:100%;background:#0a0f1c;color:#fff;font-family:var(--ui);overfl
 .name{font-size:min(5vh,4vw);font-weight:800;padding:.4vh 2vw;border-radius:99px;justify-self:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;cursor:pointer}
 .name.srv{background:var(--y);color:#000;box-shadow:0 0 3vh var(--y)}
 .name.dbl{display:flex;gap:1.2vw;padding:0;overflow:visible;align-items:center;justify-content:center}
-.ini{min-width:min(7.5vh,6vw);height:min(7.5vh,6vw);padding:0 1.2vw;display:flex;align-items:center;justify-content:center;border-radius:99px;border:3px solid #ffffff55;background:#ffffff1a;font-family:var(--num);font-weight:900;font-size:min(4.4vh,3.6vw);line-height:1;white-space:nowrap}
+.ini{min-width:min(11vh,9vw);height:min(7.5vh,6vw);padding:0 1.2vw;display:flex;align-items:center;justify-content:center;border-radius:99px;border:3px solid #ffffff55;background:#ffffff1a;font-family:var(--num);font-weight:900;font-size:min(4vh,3.3vw);line-height:1;white-space:nowrap}
 .ini.on{background:var(--y);color:#000;box-shadow:0 0 3vh var(--y)}
 #time{font-family:var(--num);font-weight:700;font-variant-numeric:tabular-nums;font-size:min(6vh,5vw);letter-spacing:.06em;opacity:.9}
 .games{display:flex;align-items:center;justify-content:center;gap:3vw}
@@ -143,12 +143,12 @@ svg{width:100%;height:auto;display:block;margin-top:1vh}
   <button data-v="matches">Matches</button>
   <button id="bSwap">⇄ Seiten</button>
 </div>
-<div id="st">v24 · warte auf Uhr…</div>
+<div id="st">v26 · warte auf Uhr…</div>
 
 <script>
 const T="padel-cv-7k3q9x2m4w8d";
 if(location.search.indexOf("reset")>-1){try{localStorage.clear()}catch(_){}location.replace(location.pathname);}
-const V="v24 · ";
+const V="v26 · ";
 const $=id=>document.getElementById(id);
 const rd=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(_){return d}};
 const wr=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(_){}};
@@ -172,14 +172,23 @@ const nm=d=>{
   }
   return names||d.n;
 };
-/* Index 0..3 des aufschlagenden Spielers im Doppel, -1 = unbekannt */
+/* Index 0..3 des aufschlagenden Spielers im Doppel, -1 = unbekannt.
+   Primaer ueber die Namen, die die Uhr selbst mitsendet (d.n = Teamlabel der Uhr, d.sn = Aufschlaeger).
+   So stimmt die Zuordnung auch, wenn auf der Seite andere Namen stehen als auf der Uhr. */
 function srvIdx(d){
   if(!d.dbl||d.fin)return -1;
   if(typeof d.si==="number")return d.si;
+  const t=d.sv;
+  const full=String(d.sn||"");
+  const sn=cut6(full);
+  const w=String((d.n&&d.n[t])||"").split("/");
+  if(w.length===2&&w[0]!==w[1]){
+    if(w[0]===sn)return t*2;
+    if(w[1]===sn)return t*2+1;
+  }
   if(names4){
-    const s=String(d.sn||"");
-    for(let i=0;i<4;i++){if(names4[i]===s)return i}
-    for(let i=0;i<4;i++){if(cut6(names4[i])===cut6(s))return i}
+    for(let k=0;k<2;k++){if(names4[t*2+k]===full)return t*2+k}
+    for(let k=0;k<2;k++){if(cut6(names4[t*2+k])===sn)return t*2+k}
   }
   return -1;
 }
@@ -203,11 +212,10 @@ $("bSwap").onclick=()=>{
 paintIdle();
 
 /* ---------- Namen oben: Einzel = Pille, Doppel = Initialen ---------- */
-/* Ein Buchstabe; beginnen beide Partner gleich, dann die ersten drei Buchstaben */
-function ini(p,parts){
-  const a=parts[0].charAt(0).toUpperCase(),b=parts[1].charAt(0).toUpperCase();
-  if(a===b)return p.charAt(0).toUpperCase()+p.slice(1,3).toLowerCase();
-  return p.charAt(0).toUpperCase();
+/* Immer die ersten drei Buchstaben: erster gross, Rest klein */
+function ini(p){
+  const s=String(p||"");
+  return s.charAt(0).toUpperCase()+s.slice(1,3).toLowerCase();
 }
 function fillTeam(el,team,n,d){
   const lab=String(n[team]||"");
@@ -215,12 +223,11 @@ function fillTeam(el,team,n,d){
   if(d.dbl&&lab.indexOf("/")>0){
     const parts=lab.split("/");
     const si=srvIdx(d);
-    const sname=cut6(d.sn);
     const col=team===0?"#2b7fff":"#ff4f7b";
     el.className="name dbl";
     el.innerHTML=parts.map((p,k)=>{
-      const on=isSrv&&(si>=0?si===team*2+k:sname===p);
-      return `<span class="ini${on?" on":""}" style="border-color:${on?"#e6ff3d":col}">${ini(p,parts)}</span>`;
+      const on=isSrv&&si===team*2+k;
+      return `<span class="ini${on?" on":""}" style="border-color:${on?"#e6ff3d":col}">${ini(p)}</span>`;
     }).join("");
   }else{
     el.className="name"+(isSrv?" srv":"");
@@ -623,4 +630,5 @@ es.onmessage=e=>{
   }
 };
 </script></body></html>
+
 
