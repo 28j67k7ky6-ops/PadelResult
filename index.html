@@ -113,12 +113,12 @@ svg{width:100%;height:auto;display:block;margin-top:1vh}
   <button data-v="matches">Matches</button>
   <button id="bSwap">⇄ Seiten</button>
 </div>
-<div id="st">v11 · warte auf Uhr…</div>
+<div id="st">v12 · warte auf Uhr…</div>
 
 <script>
 const T="padel-cv-7k3q9x2m4w8d";
 if(location.search.indexOf("reset")>-1){try{localStorage.clear()}catch(_){}location.replace(location.pathname);}
-const V="v11 · ";
+const V="v12 · ";
 const $=id=>document.getElementById(id);
 const rd=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(_){return d}};
 const wr=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(_){}};
@@ -126,7 +126,7 @@ const wr=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(_){}};
 let matches=rd("padel_matches",[]);
 let cur=rd("padel_cur",null);
 let names=rd("padel_names",null);
-let numScale=rd("padel_scale10",1.0);
+let numScale=rd("padel_scale12",1.0);
 let swapped=rd("padel_swapped",false);
 let swapAt=rd("padel_swapAt",0);
 let lastD=null;
@@ -159,8 +159,8 @@ function fit(){
   ["p0","p1"].forEach(a=>{
     const el=$(a);
     const len=Math.max(1,(el.textContent||"").length);
-    const byH=vh*0.36;
-    const byW=(vw*0.36)/(len*0.66+0.15);
+    const byH=vh*0.46;
+    const byW=(vw*0.37)/(len*0.62+0.1);
     el.style.fontSize=Math.max(24,Math.min(byH,byW)*numScale)+"px";
   });
 }
@@ -246,8 +246,8 @@ $("n0").onclick=$("n1").onclick=()=>show("matches");
 
 /* ---------- Zahlengrösse ---------- */
 function showScale(){$("scaleVal").textContent=Math.round(numScale*100)+"%"}
-$("bSm").onclick=()=>{numScale=Math.max(0.3,Math.round((numScale-0.1)*10)/10);wr("padel_scale10",numScale);showScale();fit()};
-$("bLg").onclick=()=>{numScale=Math.min(1.5,Math.round((numScale+0.1)*10)/10);wr("padel_scale10",numScale);showScale();fit()};
+$("bSm").onclick=()=>{numScale=Math.max(0.3,Math.round((numScale-0.1)*10)/10);wr("padel_scale12",numScale);showScale();fit()};
+$("bLg").onclick=()=>{numScale=Math.min(2.0,Math.round((numScale+0.1)*10)/10);wr("padel_scale12",numScale);showScale();fit()};
 showScale();
 
 /* ---------- Statistik ---------- */
@@ -331,4 +331,60 @@ $("bSave").onclick=()=>{
   else alert("Es gibt noch kein laufendes Match.");
 };
 $("bExp").onclick=()=>{
-  const blob=new Blob([JSON.stringify(mat
+  const blob=new Blob([JSON.stringify(matches,null,1)],{type:"application/json"});
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);
+  a.download="padel-matches-"+new Date().toISOString().slice(0,10)+".json";
+  document.body.appendChild(a);a.click();a.remove();
+};
+$("bImp").onclick=()=>$("fImp").click();
+$("fImp").onchange=e=>{
+  const f=e.target.files[0];if(!f)return;
+  const rdr=new FileReader();
+  rdr.onload=()=>{
+    try{
+      const arr=JSON.parse(rdr.result);
+      if(!Array.isArray(arr))throw 0;
+      arr.forEach(m=>{if(m&&m.id&&!matches.some(x=>x.id===m.id))matches.push(m)});
+      matches.sort((a,b)=>b.id-a.id);wr("padel_matches",matches);renderMatches();
+      alert("Import fertig.");
+    }catch(_){alert("Datei nicht lesbar.")}
+  };
+  rdr.readAsText(f);e.target.value="";
+};
+
+/* ---------- Reiter ---------- */
+function show(v){
+  view=v;
+  $("app").style.display=v==="live"?"grid":"none";
+  $("stats").style.display=v==="stats"?"block":"none";
+  $("matches").style.display=v==="matches"?"block":"none";
+  document.querySelectorAll("#nav button[data-v]").forEach(b=>b.classList.toggle("on",b.dataset.v===v));
+  if(v==="live"){sel=null;fit();setTimeout(fit,200)}
+  if(v==="stats")renderStats();
+  if(v==="matches"){fillNames();renderMatches();showScale()}
+}
+document.querySelectorAll("#nav button[data-v]").forEach(b=>b.onclick=()=>{if(b.dataset.v==="stats")sel=null;show(b.dataset.v)});
+
+window.addEventListener("resize",fit);
+window.addEventListener("orientationchange",()=>setTimeout(fit,300));
+if(document.fonts&&document.fonts.ready){document.fonts.ready.then(fit)}
+setTimeout(fit,500);setTimeout(fit,1500);
+fit();
+
+/* ---------- Verbindung ---------- */
+const es=new EventSource(`https://ntfy.sh/${T}/sse?since=latest`);
+es.onopen=()=>$("st").textContent=V+"verbunden";
+es.onerror=()=>$("st").textContent=V+"Verbindung unterbrochen";
+es.onmessage=e=>{
+  try{
+    const m=JSON.parse(e.data);
+    if(m.event!=="message")return;
+    const d=JSON.parse(m.message);
+    onData(d);
+    $("st").textContent=V+"live · "+String(d.lg||"").length+" Punkte · "+(d.dbl?"Doppel":"Einzel");
+  }catch(err){
+    $("st").textContent=V+"Fehler: "+String(err&&err.message||err);
+  }
+};
+</script></body></html>
