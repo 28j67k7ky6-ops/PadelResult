@@ -15,7 +15,7 @@
   --num:"Roboto","Helvetica Neue",Arial,sans-serif}
 *{box-sizing:border-box;margin:0;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 html,body{height:100%;background:#0a0f1c;color:#fff;font-family:var(--ui);overflow:hidden}
-#app{height:100vh;height:100dvh;display:grid;grid-template-rows:auto auto minmax(0,1fr);padding:1.5vh 2vw 8vh;gap:1vh}
+#app{height:100vh;height:100dvh;display:grid;grid-template-rows:auto auto minmax(0,1fr);padding:1.5vh 2vw 6vh;gap:1vh}
 .top{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:2vw}
 .name{font-size:min(5vh,4vw);font-weight:800;padding:.4vh 2vw;border-radius:99px;justify-self:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;cursor:pointer}
 .name.srv{background:var(--y);color:#000;box-shadow:0 0 3vh var(--y)}
@@ -28,7 +28,7 @@ html,body{height:100%;background:#0a0f1c;color:#fff;font-family:var(--ui);overfl
 .gsep{font-family:var(--num);font-size:min(14vh,10vw);font-weight:900;opacity:.6}
 .glabel{font-size:min(2.4vh,2vw);opacity:.6;text-transform:uppercase;letter-spacing:.2em;text-align:center}
 .main{display:grid;grid-template-columns:minmax(0,1fr) 22vw minmax(0,1fr);gap:1.5vw;min-height:0;align-items:center}
-.pan{border-radius:3vh;display:flex;align-items:center;justify-content:center;border:2px solid;position:relative;overflow:hidden;min-width:0;height:50vh;max-height:100%}
+.pan{border-radius:3vh;display:flex;align-items:center;justify-content:center;border:2px solid;position:relative;overflow:hidden;min-width:0;height:52vh;max-height:100%}
 .pan.c0{background:linear-gradient(135deg,#12305f,#0c1c3a);border-color:var(--a);box-shadow:0 0 4vh #2b7fff55 inset}
 .pan.c1{background:linear-gradient(225deg,#5f1230,#3a0c1c);border-color:var(--b);box-shadow:0 0 4vh #ff4f7b55 inset}
 .pts{font-family:var(--num);font-style:italic;font-weight:900;line-height:1;white-space:nowrap;text-shadow:0 0 3vh currentColor}
@@ -40,15 +40,15 @@ html,body{height:100%;background:#0a0f1c;color:#fff;font-family:var(--ui);overfl
 .row{background:#ffffff14;border-radius:1.6vh;padding:.5vh .4vw .6vh;text-align:center;margin-top:.4vh}
 .row small{display:block;font-size:min(1.9vh,1.5vw);opacity:.7;letter-spacing:.08em;text-transform:uppercase}
 .row b{display:block;font-family:var(--num);font-size:min(7vh,5.4vw,calc((44vh / var(--rows,1) - 4.5vh) / 1.05));line-height:1.05;font-weight:900;font-style:italic;white-space:nowrap}
-#st{position:fixed;right:1vw;bottom:.5vh;font-size:1.6vh;opacity:.6;z-index:6}
+#st{position:fixed;right:1vw;bottom:.3vh;font-size:1.5vh;opacity:.6;z-index:6}
 
-#nav{position:fixed;left:50%;bottom:1.2vh;transform:translateX(-50%);display:flex;gap:1vw;background:#ffffff1f;border-radius:99px;padding:.6vh 1vw;z-index:5;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
-#nav button{background:none;border:0;color:#fff;font-size:max(2.2vh,14px);padding:.9vh 3vw;border-radius:99px;opacity:.75;font-family:inherit}
+#nav{position:fixed;left:50%;bottom:.8vh;transform:translateX(-50%);display:flex;gap:.8vw;background:#ffffff1f;border-radius:99px;padding:.3vh .8vw;z-index:5;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+#nav button{background:none;border:0;color:#fff;font-size:max(1.9vh,13px);padding:.55vh 2.6vw;border-radius:99px;opacity:.75;font-family:inherit}
 #nav button.on{background:var(--y);color:#000;opacity:1;font-weight:800}
 #nav button.hint{animation:blink 1s infinite;opacity:1;font-weight:800}
 @keyframes blink{50%{background:var(--y);color:#000}}
 
-.page{display:none;position:absolute;inset:0;overflow:auto;padding:3vh 4vw 12vh;-webkit-overflow-scrolling:touch}
+.page{display:none;position:absolute;inset:0;overflow:auto;padding:3vh 4vw 10vh;-webkit-overflow-scrolling:touch}
 .page h1{font-size:max(3.4vh,20px);margin-bottom:2vh}
 .card{background:#ffffff0f;border-radius:2vh;padding:2vh 2.5vw;margin-bottom:2vh}
 .hd{display:flex;justify-content:space-between;align-items:center;font-size:max(3vh,18px);font-weight:800}
@@ -65,6 +65,8 @@ html,body{height:100%;background:#0a0f1c;color:#fff;font-family:var(--ui);overfl
 .btn{background:#ffffff1f;color:#fff;border:0;border-radius:99px;padding:1.2vh 3vw;font-size:max(2.2vh,14px);margin:0 1vw 1.5vh 0;font-family:inherit}
 .btn.pri{background:var(--y);color:#000;font-weight:800}
 .inp{background:#ffffff1f;border:0;color:#fff;border-radius:1.5vh;padding:1.2vh 2vw;font-size:max(2.4vh,16px);margin:1vh 1vw 1vh 0;width:30%;font-family:inherit}
+.inp.q{width:21%;padding:1.2vh 1.2vw}
+.tl{opacity:.55;font-size:max(1.8vh,12px);margin-top:1vh}
 .mrow{display:flex;justify-content:space-between;align-items:center;gap:2vw}
 .mrow .x{background:none;border:0;color:#ff7b8f;font-size:max(3vh,20px);padding:0 1vw}
 .tot{display:flex;gap:3vw;font-size:max(2.6vh,16px)}
@@ -112,6 +114,15 @@ svg{width:100%;height:auto;display:block;margin-top:1vh}
     <button class="btn pri" id="bNames">Übernehmen</button>
   </div>
   <div class="card">
+    <div class="sub">Spielernamen im Doppel (Team 1 = Spieler 1 + 2, Team 2 = Spieler 3 + 4)</div>
+    <input id="q0" class="inp q" maxlength="12" placeholder="Spieler 1">
+    <input id="q1" class="inp q" maxlength="12" placeholder="Spieler 2">
+    <input id="q2" class="inp q" maxlength="12" placeholder="Spieler 3">
+    <input id="q3" class="inp q" maxlength="12" placeholder="Spieler 4">
+    <button class="btn pri" id="bNames4">Übernehmen</button>
+    <div class="tl">Die Anzeige im Doppel übernimmt die Namen sofort. Die Uhr holt sie beim Start oder bei «Neues Match».</div>
+  </div>
+  <div class="card">
     <div class="sub">Zahlengrösse Punktestand (Live-Anzeige) · <span id="scaleVal">100%</span></div>
     <button class="btn" id="bSm">Kleiner</button>
     <button class="btn" id="bLg">Grösser</button>
@@ -132,12 +143,12 @@ svg{width:100%;height:auto;display:block;margin-top:1vh}
   <button data-v="matches">Matches</button>
   <button id="bSwap">⇄ Seiten</button>
 </div>
-<div id="st">v22 · warte auf Uhr…</div>
+<div id="st">v23 · warte auf Uhr…</div>
 
 <script>
 const T="padel-cv-7k3q9x2m4w8d";
 if(location.search.indexOf("reset")>-1){try{localStorage.clear()}catch(_){}location.replace(location.pathname);}
-const V="v22 · ";
+const V="v23 · ";
 const $=id=>document.getElementById(id);
 const rd=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(_){return d}};
 const wr=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(_){}};
@@ -145,13 +156,38 @@ const wr=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(_){}};
 let matches=rd("padel_matches",[]);
 let cur=rd("padel_cur",null);
 let names=rd("padel_names",null);
+let names4=rd("padel_names4",null);
 let numScale=rd("padel_scale13",1.0);
 let swapped=rd("padel_swapped",false);
 let swapAt=rd("padel_swapAt",0);
 let lastD=null;
 let sel=null,view="live",ptsTab=null;
 let base=0,recv=Date.now(),fin=false,lastEl=cur?cur.el||0:0;
-const nm=d=>(d.dbl?d.n:(names||d.n));
+const cut6=s=>String(s||"").slice(0,6);
+/* Anzeigenamen: Einzel = eigene Namen, Doppel = eigene 4 Namen als "Vorname/Partner" */
+const nm=d=>{
+  if(d.dbl){
+    if(names4)return [cut6(names4[0])+"/"+cut6(names4[1]),cut6(names4[2])+"/"+cut6(names4[3])];
+    return d.n;
+  }
+  return names||d.n;
+};
+/* Index 0..3 des aufschlagenden Spielers im Doppel, -1 = unbekannt */
+function srvIdx(d){
+  if(!d.dbl||d.fin)return -1;
+  if(typeof d.si==="number")return d.si;
+  if(names4){
+    const s=String(d.sn||"");
+    for(let i=0;i<4;i++){if(names4[i]===s)return i}
+    for(let i=0;i<4;i++){if(cut6(names4[i])===cut6(s))return i}
+  }
+  return -1;
+}
+function srvName(d){
+  const i=srvIdx(d);
+  if(i>=0&&names4)return names4[i];
+  return String(d.sn||"");
+}
 
 /* ---------- Seiten wechseln (nur Anzeige) ---------- */
 function paintIdle(){
@@ -182,11 +218,12 @@ function fillTeam(el,team,n,d){
   const isSrv=(d.sv===team&&!d.fin);
   if(d.dbl&&lab.indexOf("/")>0){
     const parts=lab.split("/");
-    const sname=String(d.sn||"").slice(0,6);
+    const si=srvIdx(d);
+    const sname=cut6(d.sn);
     const col=team===0?"#2b7fff":"#ff4f7b";
     el.className="name dbl";
-    el.innerHTML=parts.map(p=>{
-      const on=isSrv&&sname===p;
+    el.innerHTML=parts.map((p,k)=>{
+      const on=isSrv&&(si>=0?si===team*2+k:sname===p);
       return `<span class="ini${on?" on":""}" style="border-color:${on?"#e6ff3d":col}">${ini(p,parts)}</span>`;
     }).join("");
   }else{
@@ -230,7 +267,8 @@ function render(d){
   $("p1").parentElement.classList.toggle("txt",!!d.fin);
   $("g0").textContent=d.g[L];$("g1").textContent=d.g[R];
   $("mode").textContent=d.dbl?"Doppel":"Einzel";
-  const sn=(d.dbl&&d.sn)?" "+d.sn:"";
+  const sv=srvName(d);
+  const sn=(d.dbl&&sv)?" "+sv:"";
   $("s0").textContent=(d.sv===L&&!d.fin)?"● "+d.sd+sn+(d.tb?" · TB":""):"";
   $("s1").textContent=(d.sv===R&&!d.fin)?"● "+d.sd+sn+(d.tb?" · TB":""):"";
   $("hist").style.setProperty("--rows",Math.max(1,d.h.length));
@@ -276,18 +314,30 @@ function onData(d){
 
 /* ---------- Namen ---------- */
 function fillNames(){
-  const n=names||(cur&&cur.n)||["Claudio","Alessandro"];
+  const n=names||(cur&&!cur.dbl&&cur.n)||["Claudio","Alessandro"];
   $("in0").value=n[0];$("in1").value=n[1];
+  const q=names4||["","","",""];
+  for(let i=0;i<4;i++)$("q"+i).value=q[i];
 }
 $("bNames").onclick=()=>{
   const a=$("in0").value.trim().replace(/\|/g,""),b=$("in1").value.trim().replace(/\|/g,"");
   if(!a||!b){alert("Bitte beide Namen eingeben.");return}
   names=[a.slice(0,12),b.slice(0,12)];
   wr("padel_names",names);
-  if(cur){cur.n=names;wr("padel_cur",cur);if(cur.lg&&matches.some(x=>x.id===cur.id))saveMatch(cur)}
+  if(cur&&!cur.dbl){cur.n=names;wr("padel_cur",cur);if(cur.lg&&matches.some(x=>x.id===cur.id))saveMatch(cur)}
   if(lastD)render(lastD);else paintIdle();
   fetch(`https://ntfy.sh/${T}-cmd`,{method:"POST",body:names[0]+"|"+names[1]})
     .then(r=>alert(r.ok?"Namen gespeichert und für die Uhr bereitgestellt.":"Gespeichert, aber Senden an die Uhr fehlgeschlagen."))
+    .catch(()=>alert("Gespeichert, aber ohne Internet nicht an die Uhr gesendet."));
+};
+$("bNames4").onclick=()=>{
+  const q=[0,1,2,3].map(i=>$("q"+i).value.trim().replace(/\|/g,"").slice(0,12));
+  if(q.some(x=>!x)){alert("Bitte alle vier Namen eingeben.");return}
+  names4=q;
+  wr("padel_names4",names4);
+  if(lastD)render(lastD);
+  fetch(`https://ntfy.sh/${T}-cmd4`,{method:"POST",body:q.join("|")})
+    .then(r=>alert(r.ok?"Doppel-Namen gespeichert und für die Uhr bereitgestellt.":"Gespeichert, aber Senden an die Uhr fehlgeschlagen."))
     .catch(()=>alert("Gespeichert, aber ohne Internet nicht an die Uhr gesendet."));
 };
 $("n0").onclick=$("n1").onclick=()=>show("matches");
@@ -578,3 +628,4 @@ es.onmessage=e=>{
   }
 };
 </script></body></html>
+
