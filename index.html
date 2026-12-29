@@ -28,8 +28,8 @@ html,body{height:100%;background:#0a0f1c;color:#fff;font-family:var(--ui);overfl
 .gsep{font-family:var(--num);font-size:min(6vh,5vw);font-weight:900;opacity:.6}
 .glabel{font-size:min(2.4vh,2vw);opacity:.6;text-transform:uppercase;letter-spacing:.2em;text-align:center}
 #srv{min-height:2.8vh;margin-top:.4vh;text-align:center;font-size:min(2.6vh,2.2vw);font-weight:800;color:var(--y);letter-spacing:.03em}
-.main{display:grid;grid-template-columns:minmax(0,1fr) 22vw minmax(0,1fr);gap:1.5vw;min-height:0}
-.pan{border-radius:3vh;display:flex;align-items:center;justify-content:center;border:2px solid;position:relative;overflow:hidden;min-width:0;min-height:0}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 26vw minmax(0,1fr);gap:1.5vw;min-height:0;align-items:center}
+.pan{border-radius:3vh;display:flex;align-items:center;justify-content:center;border:2px solid;position:relative;overflow:hidden;min-width:0;height:44vh;max-height:100%}
 .pan.c0{background:linear-gradient(135deg,#12305f,#0c1c3a);border-color:var(--a);box-shadow:0 0 4vh #2b7fff55 inset}
 .pan.c1{background:linear-gradient(225deg,#5f1230,#3a0c1c);border-color:var(--b);box-shadow:0 0 4vh #ff4f7b55 inset}
 .pts{font-family:var(--num);font-style:italic;font-weight:900;line-height:1;white-space:nowrap;text-shadow:0 0 3vh currentColor}
@@ -39,8 +39,8 @@ html,body{height:100%;background:#0a0f1c;color:#fff;font-family:var(--ui);overfl
 .side{position:absolute;top:1.5vh;right:2vw;font-size:min(3.5vh,3vw);font-weight:800;color:var(--y)}
 .sets{display:flex;flex-direction:column;justify-content:center;gap:.8vh;min-width:0}
 .row{background:#ffffff14;border-radius:2vh;padding:.8vh .5vw 1vh;text-align:center;margin-top:.6vh}
-.row small{display:block;font-size:min(2.4vh,1.9vw);opacity:.7;letter-spacing:.08em;text-transform:uppercase}
-.row b{display:block;font-family:var(--num);font-size:min(8vh,6vw);line-height:1.05;font-weight:900;font-style:italic;white-space:nowrap}
+.row small{display:block;font-size:min(2.6vh,2vw);opacity:.7;letter-spacing:.08em;text-transform:uppercase}
+.row b{display:block;font-family:var(--num);font-size:min(10.5vh,7.6vw);line-height:1.05;font-weight:900;font-style:italic;white-space:nowrap}
 #st{position:fixed;right:1vw;bottom:.5vh;font-size:1.6vh;opacity:.6;z-index:6}
 
 #nav{position:fixed;left:50%;bottom:1.2vh;transform:translateX(-50%);display:flex;gap:1vw;background:#ffffff1f;border-radius:99px;padding:.6vh 1vw;z-index:5;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
@@ -134,12 +134,12 @@ svg{width:100%;height:auto;display:block;margin-top:1vh}
   <button data-v="matches">Matches</button>
   <button id="bSwap">⇄ Seiten</button>
 </div>
-<div id="st">v15 · warte auf Uhr…</div>
+<div id="st">v16 · warte auf Uhr…</div>
 
 <script>
 const T="padel-cv-7k3q9x2m4w8d";
 if(location.search.indexOf("reset")>-1){try{localStorage.clear()}catch(_){}location.replace(location.pathname);}
-const V="v15 · ";
+const V="v16 · ";
 const $=id=>document.getElementById(id);
 const rd=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(_){return d}};
 const wr=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(_){}};
@@ -198,7 +198,7 @@ function fillTeam(el,team,n,d){
 }
 
 /* ---------- Live-Anzeige ---------- */
-/* Punktestand etwas kleiner, Satzergebnisse gross */
+/* Schriftgroesse der Punkte unveraendert, Felder sind kleiner (CSS .pan) */
 function fit(){
   const vw=window.innerWidth,vh=window.innerHeight;
   ["p0","p1"].forEach(a=>{
@@ -470,6 +470,7 @@ function renderStats(){
     const s=calc(m.lg),a=analyze(m.lg),n=m.n||["Spieler 1","Spieler 2"];
     const o=[pct(s.ownW[0],s.own[0]),pct(s.ownW[1],s.own[1])];
     const r=[pct(s.retW[0],s.ret[0]),pct(s.retW[1],s.ret[1])];
+    const bp=[pct(s.bpW[0],s.bpO[0]),pct(s.bpW[1],s.bpO[1])];
     const tot=s.pts[0]+s.pts[1];
     b.innerHTML=`<div class="card">
       <div class="hd"><span>${n[0]} – ${n[1]}</span><span class="res">${resTxt(m)}</span></div>
@@ -477,16 +478,14 @@ function renderStats(){
       ${srow("Punkte gesamt",s.pts[0],s.pts[1],s.pts[0],s.pts[1])}
       ${srow("Eigener Aufschlag gewonnen",`${o[0]}% (${s.ownW[0]}/${s.own[0]})`,`${o[1]}% (${s.ownW[1]}/${s.own[1]})`,o[0],o[1])}
       ${srow("Return gewonnen",`${r[0]}% (${s.retW[0]}/${s.ret[0]})`,`${r[1]}% (${s.retW[1]}/${s.ret[1]})`,r[0],r[1])}
-      ${srow("Breakchancen",s.bpO[0],s.bpO[1],s.bpO[0],s.bpO[1])}
-      ${srow("Davon genutzt",conv(s.bpW[0],s.bpO[0]),conv(s.bpW[1],s.bpO[1]),s.bpW[0],s.bpW[1])}
-      ${srow("Breaks (Games)",s.brk[0],s.brk[1],s.brk[0],s.brk[1])}
+      ${srow("Breakchancen",conv(s.bpW[0],s.bpO[0]),conv(s.bpW[1],s.bpO[1]),bp[0],bp[1])}
       ${srow("Längste Serie",s.best[0],s.best[1],s.best[0],s.best[1])}
     </div>
     ${hlHtml(a,s,n)}
+    ${ptsHtml(a,n)}
     <div class="card"><div class="hd"><span>Momentum</span></div>
       <div class="sub">Über der Linie führt ${n[0]}, unter der Linie ${n[1]}. Ein Padelball markiert ein Break, der Rand zeigt, wer es gemacht hat.</div>
-      ${momentum(s.mom,s.breaks)}</div>
-    ${ptsHtml(a,n)}`;
+      ${momentum(s.mom,s.breaks)}</div>`;
   }catch(err){
     b.innerHTML='<div class="card">Fehler in der Statistik: '+String(err&&err.message||err)+'</div>';
   }
@@ -575,4 +574,3 @@ es.onmessage=e=>{
   }
 };
 </script></body></html>
-
