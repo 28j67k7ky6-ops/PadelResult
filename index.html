@@ -20,7 +20,7 @@ html,body{height:100%;background:#0a0f1c;color:#fff;font-family:var(--ui);overfl
 .name{font-size:min(5vh,4vw);font-weight:800;padding:.4vh 2vw;border-radius:99px;justify-self:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;cursor:pointer}
 .name.srv{background:var(--y);color:#000;box-shadow:0 0 3vh var(--y)}
 .name.dbl{display:flex;gap:1.2vw;padding:0;overflow:visible;align-items:center;justify-content:center}
-.ini{min-width:min(7.5vh,6vw);height:min(7.5vh,6vw);padding:0 1vw;display:flex;align-items:center;justify-content:center;border-radius:99px;border:3px solid #ffffff55;background:#ffffff1a;font-family:var(--num);font-weight:900;font-size:min(4.4vh,3.6vw);line-height:1}
+.ini{min-width:min(7.5vh,6vw);height:min(7.5vh,6vw);padding:0 1.2vw;display:flex;align-items:center;justify-content:center;border-radius:99px;border:3px solid #ffffff55;background:#ffffff1a;font-family:var(--num);font-weight:900;font-size:min(4.4vh,3.6vw);line-height:1;white-space:nowrap}
 .ini.on{background:var(--y);color:#000;box-shadow:0 0 3vh var(--y)}
 #time{font-family:var(--num);font-weight:700;font-variant-numeric:tabular-nums;font-size:min(6vh,5vw);letter-spacing:.06em;opacity:.9}
 .games{display:flex;align-items:center;justify-content:center;gap:3vw}
@@ -143,12 +143,12 @@ svg{width:100%;height:auto;display:block;margin-top:1vh}
   <button data-v="matches">Matches</button>
   <button id="bSwap">⇄ Seiten</button>
 </div>
-<div id="st">v23 · warte auf Uhr…</div>
+<div id="st">v24 · warte auf Uhr…</div>
 
 <script>
 const T="padel-cv-7k3q9x2m4w8d";
 if(location.search.indexOf("reset")>-1){try{localStorage.clear()}catch(_){}location.replace(location.pathname);}
-const V="v23 · ";
+const V="v24 · ";
 const $=id=>document.getElementById(id);
 const rd=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(_){return d}};
 const wr=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(_){}};
@@ -183,11 +183,6 @@ function srvIdx(d){
   }
   return -1;
 }
-function srvName(d){
-  const i=srvIdx(d);
-  if(i>=0&&names4)return names4[i];
-  return String(d.sn||"");
-}
 
 /* ---------- Seiten wechseln (nur Anzeige) ---------- */
 function paintIdle(){
@@ -208,9 +203,10 @@ $("bSwap").onclick=()=>{
 paintIdle();
 
 /* ---------- Namen oben: Einzel = Pille, Doppel = Initialen ---------- */
+/* Ein Buchstabe; beginnen beide Partner gleich, dann die ersten drei Buchstaben */
 function ini(p,parts){
   const a=parts[0].charAt(0).toUpperCase(),b=parts[1].charAt(0).toUpperCase();
-  if(a===b)return p.charAt(0).toUpperCase()+p.slice(1,2).toLowerCase();
+  if(a===b)return p.charAt(0).toUpperCase()+p.slice(1,3).toLowerCase();
   return p.charAt(0).toUpperCase();
 }
 function fillTeam(el,team,n,d){
@@ -267,10 +263,9 @@ function render(d){
   $("p1").parentElement.classList.toggle("txt",!!d.fin);
   $("g0").textContent=d.g[L];$("g1").textContent=d.g[R];
   $("mode").textContent=d.dbl?"Doppel":"Einzel";
-  const sv=srvName(d);
-  const sn=(d.dbl&&sv)?" "+sv:"";
-  $("s0").textContent=(d.sv===L&&!d.fin)?"● "+d.sd+sn+(d.tb?" · TB":""):"";
-  $("s1").textContent=(d.sv===R&&!d.fin)?"● "+d.sd+sn+(d.tb?" · TB":""):"";
+  /* Im Feld nur Seite R/L, der Aufschlaeger ist oben markiert */
+  $("s0").textContent=(d.sv===L&&!d.fin)?"● "+d.sd+(d.tb?" · TB":""):"";
+  $("s1").textContent=(d.sv===R&&!d.fin)?"● "+d.sd+(d.tb?" · TB":""):"";
   $("hist").style.setProperty("--rows",Math.max(1,d.h.length));
   $("hist").innerHTML=d.h.map((s,i)=>`<div class="row"><small>Satz ${i+1}</small><b>${s[L]}:${s[R]}</b></div>`).join("");
   const hint=d.h.length>0&&d.h.length!==swapAt&&!d.fin&&(d.g[0]+d.g[1])===0&&d.p[0]==="0"&&d.p[1]==="0";
