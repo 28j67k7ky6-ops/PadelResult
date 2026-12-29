@@ -51,7 +51,8 @@ html,body{height:100%;background:#0a0f1c;color:#fff;font-family:var(--ui);overfl
 .page{display:none;position:absolute;inset:0;overflow:auto;padding:3vh 4vw 10vh;-webkit-overflow-scrolling:touch}
 .page h1{font-size:max(3.4vh,20px);margin-bottom:2vh}
 .card{background:#ffffff0f;border-radius:2vh;padding:2vh 2.5vw;margin-bottom:2vh}
-.hd{display:flex;justify-content:space-between;align-items:center;font-size:max(3vh,18px);font-weight:800}
+.hd{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.5vh 2vw;font-size:max(3vh,18px);font-weight:800}
+.hd span:first-child{min-width:0;overflow-wrap:anywhere}
 .hd .res{font-family:var(--num);font-weight:900;font-style:italic;color:var(--y)}
 .sub{opacity:.6;font-size:max(2vh,13px);margin-top:.5vh}
 .st{margin:1.6vh 0}
@@ -143,12 +144,12 @@ svg{width:100%;height:auto;display:block;margin-top:1vh}
   <button data-v="matches">Matches</button>
   <button id="bSwap">⇄ Seiten</button>
 </div>
-<div id="st">v26 · warte auf Uhr…</div>
+<div id="st">v28 · warte auf Uhr…</div>
 
 <script>
 const T="padel-cv-7k3q9x2m4w8d";
 if(location.search.indexOf("reset")>-1){try{localStorage.clear()}catch(_){}location.replace(location.pathname);}
-const V="v26 · ";
+const V="v28 · ";
 const $=id=>document.getElementById(id);
 const rd=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(_){return d}};
 const wr=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(_){}};
@@ -164,14 +165,25 @@ let lastD=null;
 let sel=null,view="live",ptsTab=null;
 let base=0,recv=Date.now(),fin=false,lastEl=cur?cur.el||0:0;
 const cut6=s=>String(s||"").slice(0,6);
-/* Anzeigenamen: Einzel = eigene Namen, Doppel = eigene 4 Namen als "Vorname/Partner" */
+/* Anzeigenamen: Einzel = eigene Namen, Doppel = eigene 4 Namen voll ausgeschrieben als "Vorname/Partner" */
 const nm=d=>{
   if(d.dbl){
-    if(names4)return [cut6(names4[0])+"/"+cut6(names4[1]),cut6(names4[2])+"/"+cut6(names4[3])];
+    if(names4)return [names4[0]+"/"+names4[1],names4[2]+"/"+names4[3]];
     return d.n;
   }
   return names||d.n;
 };
+/* Gekuerzte Doppel-Namen (6 Buchstaben, z. B. aus aelteren Matches) zum vollen Namen ergaenzen */
+function fullName(lab){
+  const s=String(lab||"");
+  if(!names4||s.indexOf("/")<0)return s;
+  return s.split("/").map(p=>{
+    for(let i=0;i<4;i++){if(names4[i]===p)return p}
+    for(let i=0;i<4;i++){if(cut6(names4[i])===p)return names4[i]}
+    return p;
+  }).join("/");
+}
+const mNames=m=>(m.n||["",""]).map(x=>m.dbl?fullName(x):x);
 /* Index 0..3 des aufschlagenden Spielers im Doppel, -1 = unbekannt.
    Primaer ueber die Namen, die die Uhr selbst mitsendet (d.n = Teamlabel der Uhr, d.sn = Aufschlaeger).
    So stimmt die Zuordnung auch, wenn auf der Seite andere Namen stehen als auf der Uhr. */
@@ -333,10 +345,11 @@ $("bNames").onclick=()=>{
     .catch(()=>alert("Gespeichert, aber ohne Internet nicht an die Uhr gesendet."));
 };
 $("bNames4").onclick=()=>{
-  const q=[0,1,2,3].map(i=>$("q"+i).value.trim().replace(/\|/g,"").slice(0,12));
+  const q=[0,1,2,3].map(i=>$("q"+i).value.trim().replace(/[|\/]/g,"").slice(0,12));
   if(q.some(x=>!x)){alert("Bitte alle vier Namen eingeben.");return}
   names4=q;
   wr("padel_names4",names4);
+  if(cur&&cur.dbl){cur.n=nm({dbl:true,n:cur.n});wr("padel_cur",cur);if(cur.lg&&matches.some(x=>x.id===cur.id))saveMatch(cur)}
   if(lastD)render(lastD);
   fetch(`https://ntfy.sh/${T}-cmd4`,{method:"POST",body:q.join("|")})
     .then(r=>alert(r.ok?"Doppel-Namen gespeichert und für die Uhr bereitgestellt.":"Gespeichert, aber Senden an die Uhr fehlgeschlagen."))
@@ -523,7 +536,8 @@ function renderStats(){
   try{
     const m=sel||cur||matches[0];
     if(!m||!m.lg){b.innerHTML='<div class="card">Noch keine Punkte erfasst. (Die Uhr hat noch kein Protokoll gesendet.)</div>';return}
-    const s=calc(m.lg),a=analyze(m.lg),n=m.n||["Spieler 1","Spieler 2"];
+    const s=calc(m.lg),a=analyze(m.lg);
+    const n=m.n?mNames(m):["Spieler 1","Spieler 2"];
     const o=[pct(s.ownW[0],s.own[0]),pct(s.ownW[1],s.own[1])];
     const r=[pct(s.retW[0],s.ret[0]),pct(s.retW[1],s.ret[1])];
     const bp=[pct(s.bpW[0],s.bpO[0]),pct(s.bpW[1],s.bpO[1])];
@@ -558,7 +572,7 @@ function renderMatches(){
   const w=[0,0];let n=names||["Claudio","Alessandro"];
   matches.forEach(m=>{const k=winner(m);if(k>=0)w[k]++});
   $("totals").innerHTML=`<div class="sub">Gesamtbilanz (Spieler 1 / Spieler 2)</div><div class="tot"><span>${matches.length} Matches</span><span>${n[0]} <b>${w[0]}</b></span><span>${n[1]} <b>${w[1]}</b></span></div>`;
-  $("list").innerHTML=matches.length?matches.map(m=>`<div class="card"><div class="mrow"><div data-open="${m.id}" style="flex:1"><div class="hd"><span>${(m.n||["",""]).join(" – ")}</span><span class="res">${resTxt(m)}</span></div><div class="sub">${dateTxt(m.id)} · ${String(m.lg||"").length} Punkte · ${m.dbl?"Doppel":"Einzel"}</div></div><button class="x" data-del="${m.id}">✕</button></div></div>`).join(""):'<div class="card">Noch keine gespeicherten Matches.</div>';
+  $("list").innerHTML=matches.length?matches.map(m=>`<div class="card"><div class="mrow"><div data-open="${m.id}" style="flex:1;min-width:0"><div class="hd"><span>${mNames(m).join(" – ")}</span><span class="res">${resTxt(m)}</span></div><div class="sub">${dateTxt(m.id)} · ${String(m.lg||"").length} Punkte · ${m.dbl?"Doppel":"Einzel"}</div></div><button class="x" data-del="${m.id}">✕</button></div></div>`).join(""):'<div class="card">Noch keine gespeicherten Matches.</div>';
 }
 $("list").addEventListener("click",e=>{
   const o=e.target.closest("[data-open]"),d=e.target.closest("[data-del]");
@@ -630,5 +644,6 @@ es.onmessage=e=>{
   }
 };
 </script></body></html>
+
 
 
