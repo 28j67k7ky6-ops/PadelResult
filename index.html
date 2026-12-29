@@ -100,7 +100,7 @@ svg{width:100%;height:auto;display:block;margin-top:1vh}
   </div>
   <div class="main">
     <div class="pan c0" id="pan0"><div id="s0" class="side"></div><div class="pts"><span id="p0">0</span></div></div>
-    <div class="sets"><div class="glabel">Sätze</div><div id="hist"></div></div>
+    <div class="sets"><div id="hist"></div></div>
     <div class="pan c1" id="pan1"><div id="s1" class="side"></div><div class="pts"><span id="p1">0</span></div></div>
   </div>
 </div>
@@ -144,12 +144,12 @@ svg{width:100%;height:auto;display:block;margin-top:1vh}
   <button data-v="matches">Matches</button>
   <button id="bSwap">⇄ Seiten</button>
 </div>
-<div id="st">v28 · warte auf Uhr…</div>
+<div id="st">v29 · warte auf Uhr…</div>
 
 <script>
 const T="padel-cv-7k3q9x2m4w8d";
 if(location.search.indexOf("reset")>-1){try{localStorage.clear()}catch(_){}location.replace(location.pathname);}
-const V="v28 · ";
+const V="v29 · ";
 const $=id=>document.getElementById(id);
 const rd=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(_){return d}};
 const wr=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(_){}};
@@ -644,6 +644,7 @@ es.onmessage=e=>{
   }
 };
 </script></body></html>
+
 
 
 
