@@ -24,8 +24,8 @@ html,body{height:100%;background:#0a0f1c;color:#fff;font-family:var(--ui);overfl
 .ini.on{background:var(--y);color:#000;box-shadow:0 0 3vh var(--y)}
 #time{font-family:var(--num);font-weight:700;font-variant-numeric:tabular-nums;font-size:min(6vh,5vw);letter-spacing:.06em;opacity:.9}
 .games{display:flex;align-items:center;justify-content:center;gap:3vw}
-.gbox{min-width:16vw;background:#ffffff12;border-radius:2.5vh;display:flex;align-items:center;justify-content:center;font-family:var(--num);font-size:min(13vh,10vw);font-weight:900;font-style:italic;padding:0 2vw;line-height:1.1}
-.gsep{font-family:var(--num);font-size:min(10vh,8vw);font-weight:900;opacity:.6}
+.gbox{min-width:18vw;background:#ffffff12;border-radius:2.5vh;display:flex;align-items:center;justify-content:center;font-family:var(--num);font-size:min(16vh,12vw);font-weight:900;font-style:italic;padding:0 2vw;line-height:1.1}
+.gsep{font-family:var(--num);font-size:min(12vh,9vw);font-weight:900;opacity:.6}
 .glabel{font-size:min(2.4vh,2vw);opacity:.6;text-transform:uppercase;letter-spacing:.2em;text-align:center}
 .main{display:grid;grid-template-columns:minmax(0,1fr) 32vw minmax(0,1fr);gap:1.5vw;min-height:0;align-items:center}
 .pan{border-radius:3vh;display:flex;align-items:center;justify-content:center;border:2px solid;position:relative;overflow:hidden;min-width:0;height:44vh;max-height:100%}
@@ -38,8 +38,8 @@ html,body{height:100%;background:#0a0f1c;color:#fff;font-family:var(--ui);overfl
 .side{position:absolute;top:1.5vh;right:2vw;font-size:min(3.5vh,3vw);font-weight:800;color:var(--y)}
 .sets{display:flex;flex-direction:column;justify-content:center;gap:.8vh;min-width:0}
 .row{background:#ffffff14;border-radius:2vh;padding:.8vh .5vw 1vh;text-align:center;margin-top:.6vh}
-.row small{display:block;font-size:min(2.6vh,2vw);opacity:.7;letter-spacing:.08em;text-transform:uppercase}
-.row b{display:block;font-family:var(--num);font-size:min(16vh,11vw,calc((48vh / var(--rows,1) - 6.5vh) / 1.05));line-height:1.05;font-weight:900;font-style:italic;white-space:nowrap}
+.row small{display:block;font-size:min(2.4vh,1.9vw);opacity:.7;letter-spacing:.08em;text-transform:uppercase}
+.row b{display:block;font-family:var(--num);font-size:min(14vh,10vw,calc((48vh / var(--rows,1) - 6vh) / 1.05));line-height:1.05;font-weight:900;font-style:italic;white-space:nowrap}
 #st{position:fixed;right:1vw;bottom:.5vh;font-size:1.6vh;opacity:.6;z-index:6}
 
 #nav{position:fixed;left:50%;bottom:1.2vh;transform:translateX(-50%);display:flex;gap:1vw;background:#ffffff1f;border-radius:99px;padding:.6vh 1vw;z-index:5;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
@@ -132,12 +132,12 @@ svg{width:100%;height:auto;display:block;margin-top:1vh}
   <button data-v="matches">Matches</button>
   <button id="bSwap">⇄ Seiten</button>
 </div>
-<div id="st">v19 · warte auf Uhr…</div>
+<div id="st">v20 · warte auf Uhr…</div>
 
 <script>
 const T="padel-cv-7k3q9x2m4w8d";
 if(location.search.indexOf("reset")>-1){try{localStorage.clear()}catch(_){}location.replace(location.pathname);}
-const V="v19 · ";
+const V="v20 · ";
 const $=id=>document.getElementById(id);
 const rd=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(_){return d}};
 const wr=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(_){}};
